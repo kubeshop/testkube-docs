@@ -1,15 +1,16 @@
 ---
-description: Map of Testkube AI features, covering AI Test Creation, AI Agents with the AI Assistant and AI Agent Triggers, the Testkube MCP Server and Agent Skills, and AI Models, with links to each.
+description: Map of Testkube AI features, covering AI Test Creation, AI Agents with the AI Assistant and AI Agent Triggers, the Testkube MCP Server and Agent Skills, AI Governance and AI Models, with links to each.
 ---
 
 # Testkube AI Overview
 
 Testkube AI works inside your environment, with the logs, artifacts and history from every test run, so it
-knows your tests. It has three parts:
+knows your tests. It has four parts:
 
 - **[AI Test Creation](#ai-test-creation)** - describe what you want to verify, and get a running test.
 - **[AI Agents](#ai-agents)** - investigate failures, analyze trends and propose fixes, in a chat or on their own.
 - **[Testkube MCP Server](#testkube-mcp-server)** - connect your own AI tools to your Testkube environment.
+- **[AI Governance](#ai-governance)** - control who can use which AI Agents and models, how many tokens they use, and see what they did.
 
 ## AI Test Creation
 
@@ -98,6 +99,19 @@ GitHub Copilot, Codex, and Cursor.
 
 [Learn more about Testkube Agent Skills →](/articles/testkube-skills)
 
+## AI Governance
+
+[AI Governance](/articles/ai-governance) gives Organization admins and owners control over how AI is used in
+their Organization, from one place: **AI & Governance** in **Organization Management**.
+
+- **Access** - decide who can use each [AI Agent](/articles/ai-agent-access) and see its chats, and which [models](/articles/ai-model-access) each Member and AI Agent can use
+- **Token limits and pauses** - [cap the AI tokens](/articles/ai-token-limits) a Member, an AI Agent, an Environment or the Organization can use, or pause AI at any of those levels
+- **Usage** - see [how many AI tokens were used](/articles/ai-usage#ai-token-usage), split by AI Agent, Member, model or Environment
+- **Evals** - have a judge model [score the answers](/articles/ai-agent-evals) of an AI Agent, and warn about or disable it when too many of its turns fail
+- **Tracing and audit** - send [OpenTelemetry traces](/articles/ai-tracing) of every AI turn to your own observability tool, and find every tool call in the [Audit log](/articles/audit-logs#ai-and-mcp-events)
+
+[Learn more about AI Governance →](/articles/ai-governance)
+
 ## AI Models
 
 Testkube AI works with your choice of LLM. Platform models are provided out of the box, and you can
@@ -116,7 +130,8 @@ to use specific models for different agents or tasks.
 4. **Create a custom agent** - [Define an agent](/articles/defining-ai-agents) tailored to your workflow, or start from an [example](/articles/ai-agent-examples-overview)
 5. **Automate with triggers** - [Set up a trigger](/articles/ai-triggers) to run agents automatically on failures or on a schedule
 6. **Connect your IDE** - [Configure the MCP Server](/articles/mcp-overview) for AI-assisted testing in your editor
-7. **Teach your coding agent** - [Install the Testkube Agent Skills](/articles/testkube-skills) so it knows how to discover, author, and run tests
+7. **Govern AI use** - [Set access, token limits and tracing](/articles/ai-governance) for your Organization
+8. **Teach your coding agent** - [Install the Testkube Agent Skills](/articles/testkube-skills) so it knows how to discover, author, and run tests
 
 ## Reference
 
