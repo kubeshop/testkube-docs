@@ -1,6 +1,6 @@
 :::info
 
-Based on chart `testkube` as of version `2.16.0` on 28-11-2026
+Based on chart `testkube` as of version `2.16.0` on 29-11-2026
 
 :::
 
