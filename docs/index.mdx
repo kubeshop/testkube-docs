@@ -107,6 +107,14 @@ export const AiCardList = (input) => (
         href: "/articles/mcp-overview",
         type: "intro",
       },
+      {
+        icon: "🛡️",
+        label: "AI Governance",
+        description:
+          "Control who can use which AI Agents and models, set token limits, and trace and audit what AI did.",
+        href: "/articles/ai-governance",
+        type: "intro",
+      },
     ].map((item, i) => (
       <article key={i} className="col padding--sm intro__card">
         <DocCard item={item} />
