@@ -31,7 +31,7 @@ The following functionality is available directly in the runner in Standalone Mo
 - **Logs/Artifacts** : Retrieve Workflow executions, logs, artifacts via CLI or API.
 - **Webhooks** : Manage Webhooks that the Runner executes.
 - **Event Triggers** : Manage Event Triggers that the Runner reacts to.
-- **Tests, TestSuites, Sources, Executors** : Deprecated - but still available during a transition period - [Read More](/articles/legacy-features).
+- **Tests, TestSuites, Sources, Executors** : Removed as of the December 2025 release; use Test Workflows instead - [Read More](/articles/legacy-deprecation).
 
 ### Runner Limitations in Standalone Mode {#agent-limitations-in-standalone-mode}
 

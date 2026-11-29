@@ -186,7 +186,9 @@ jobs:
 ## Using GitHub Apps with Testkube
 
 :::note
-GitHub Apps Integration is currently not supported for Testkube Cloud.
+This section describes how to configure your own GitHub App for an On-Prem deployment. On Testkube Cloud the Testkube GitHub App
+is already provisioned: connect your GitHub organizations as described in [Centralized GitHub App](/articles/github-app-auth), and
+connect repositories with the [GitHub integration](/articles/git-integration).
 :::
 
 With GitHub Apps you can simplify authentication to cloning your GitHub repositories and more.
@@ -298,10 +300,12 @@ If you need to authenticate across multiple GitHub organizations, you can instal
 
 ### Configuration for multi-tenancy
 
-This approach would install GitHub Apps on individual Testkube Organizations.
-The benefit is strict isolation across tenants.
+To keep GitHub access separate for each Testkube Organization, use the [Centralized GitHub App](/articles/github-app-auth).
+Each Testkube Organization connects its own GitHub organizations, from the Dashboard or the API, and an installation token
+is only issued for a repository in a GitHub organization that the Testkube Organization has connected -
+[Read More](/articles/github-app-auth#connect-a-github-organization).
 
-This is not yet supported. Please reach out to us should you be interested in this functionality on Testkube Cloud Control Plane or should you need to separate installations within your On Prem deployment.
+This works on Testkube Cloud, and on On-Prem deployments once a platform admin has configured the GitHub App.
 
 ### Troubleshooting GitHub App permissions
 

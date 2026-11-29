@@ -11,8 +11,8 @@ See [Deployment Architectures](/articles/install/overview) for more details.
 
 :::info
 
-Currently, we do not support uploading existing test logs and artifacts from your Testkube Core Open Source instance.
-This is planned for coming releases.
+This page is outdated. `testkube pro connect` now migrates your existing Test Workflow execution history to the Control Plane -
+see [Switching Between Testkube OSS and Pro Modes](/articles/install/oss-to-cloud) for the current instructions.
 
 :::
 
