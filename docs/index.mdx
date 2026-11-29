@@ -42,26 +42,13 @@ export const DocCardList = (input) => (
 
 ## What is Testkube?
 
-import TwoColumns from "@site/src/components/TwoColumns";
+{/* The "Getting Started with Testkube" video that sat beside this text was outdated and has been removed. Put a current video back here when one is available. */}
 
-<TwoColumns
-  left={<>
-<p>
-    Testkube is the testing platform for the agentic SDLC. It works with any testing tool, triggers from any
-    CI/CD system, and keeps your tests and results in your own infrastructure, for your teams and AI agents alike.
-  </p>
-  <p>
+Testkube is the testing platform for the agentic SDLC. It works with any testing tool, triggers from any
+CI/CD system, and keeps your tests and results in your own infrastructure, for your teams and AI agents alike.
 
-    Testkube consists of a <b>Control Plane</b> and any number of <b>Testkube Runners</b>. The Control Plane exposes
-    a <b>Dashboard</b> for easy and centralized access to most Testkube features.
-
-  </p>
-
-  </>}
-  right={<p>
-    <iframe width="400" height="200" src="https://youtube.com/embed/7q0wR-skW8M" title="Getting Started with Testkube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </p>}
-/>
+Testkube consists of a **Control Plane** and any number of **Testkube Runners**. The Control Plane exposes
+a **Dashboard** for easy and centralized access to most Testkube features.
 
 - The Control Plane can be running either in the Cloud or On-Prem - [Read more](/articles/install/overview).
 - Runners are deployed in your infrastructure to execute tests, listen for Kubernetes events, sync resources, and more - [Read more](/articles/agents-overview).
