@@ -13,11 +13,11 @@ In standalone mode, a single Runner provides execution, listener, and webhook be
 
 | Features                             |       Testkube Runner <br/> in standalone mode       | Testkube Runner(s) <br/>connected to Control Plane |                                Read More                                |
 | :----------------------------------- | :--------------------------------------------------: | :------------------------------------------------: | :---------------------------------------------------------------------: |
-| **TestWorkflows**                    | :white_check_mark: - :warning: see limitations above |                 :white_check_mark:                 |                    [Docs](/articles/test-workflows)                     |
+| **TestWorkflows**                    | :white_check_mark: - :warning: see limitations below |                 :white_check_mark:                 |                    [Docs](/articles/test-workflows)                     |
 | **Test Logs/Artifacts**              |   :white_check_mark: - :warning: via CLI/API only    |                 :white_check_mark:                 |                  [Docs](/articles/logs-and-artifacts)                   |
 | **Webhooks**                         |                  :white_check_mark:                  |                 :white_check_mark:                 |                       [Docs](/articles/webhooks)                        |
 | **Kubernetes Event Triggers**        |                  :white_check_mark:                  |                 :white_check_mark:                 |                  [Docs](/articles/triggering-overview)                  |
-| **Test, Suites, Sources, Executors** |                  :white_check_mark:                  |                 :white_check_mark:                 |           Deprecated - [Read More](/articles/legacy-features)           |
+| **Test, Suites, Sources, Executors** |                         :x:                          |                        :x:                         |  Removed in December 2025 - [Read More](/articles/legacy-deprecation)   |
 | **Testkube CLI**                     |                  :white_check_mark:                  |                 :white_check_mark:                 |                          [Docs](/articles/cli)                          |
 | **REST API**                         |    :white_check_mark: -:warning: Unauthenticated     |                 :white_check_mark:                 |                        [Docs](/openapi/overview)                        |
 | **Dashboard**                        |                         :x:                          |                 :white_check_mark:                 |              [Docs](/articles/testkube-dashboard-explore)               |
@@ -44,3 +44,5 @@ In standalone mode, a single Runner provides execution, listener, and webhook be
 | **AI Assistant**                     |                         :x:                          |                 :white_check_mark:                 |                 [Docs](/articles/ai-assistant-overview)                 |
 | **MCP Server**                       |                         :x:                          |                 :white_check_mark:                 |                     [Docs](/articles/mcp-overview)                      |
 | **Test Discovery**                   |                         :x:                          |                 :white_check_mark:                 | [Docs](/articles/test-workflows-create-wizard#automatic-test-discovery) |
+
+The TestWorkflows limitations in Standalone Mode are listed in [Runner Limitations in Standalone Mode](/articles/install/standalone-agent#agent-limitations-in-standalone-mode).
