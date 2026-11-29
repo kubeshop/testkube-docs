@@ -84,6 +84,7 @@ Gradle
 Pytest
 Promptfoo
 DeepEval
+(?i)evals
 Ragas
 Okta
 HAProxy

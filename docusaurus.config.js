@@ -16,7 +16,7 @@ const markdownExcludePrefixes = ["/openapi/agent/", "/openapi/cloud/"];
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "Testkube Documentation",
-  tagline: "The open testing platform for AI-driven engineering teams",
+  tagline: "The testing platform for the agentic SDLC",
   url: "https://docs.testkube.io",
   baseUrl: "/",
   onBrokenLinks: "throw",

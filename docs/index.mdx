@@ -1,5 +1,5 @@
 ---
-description: Documentation for Testkube, the open testing platform for creating, running and analyzing tests with any tool, in any environment and pipeline.
+description: Documentation for Testkube, the testing platform for the agentic SDLC, with one place to create, orchestrate, execute and analyze tests with any tool in your own clusters.
 ---
 
 import DocCard from "../src/theme/DocCard";
@@ -47,8 +47,8 @@ import TwoColumns from "@site/src/components/TwoColumns";
 <TwoColumns
   left={<>
 <p>
-    Testkube is the open testing platform for AI-driven engineering teams. It provides a single
-    platform for creating, running, and analyzing test across any tool, any environment, and any pipeline.
+    Testkube is the testing platform for the agentic SDLC. It works with any testing tool, triggers from any
+    CI/CD system, and keeps your tests and results in your own infrastructure, for your teams and AI agents alike.
   </p>
   <p>
 
@@ -67,9 +67,63 @@ import TwoColumns from "@site/src/components/TwoColumns";
 - Runners are deployed in your infrastructure to execute tests, listen for Kubernetes events, sync resources, and more - [Read more](/articles/agents-overview).
 - The Runners are 100% Open Source and can also be run standalone without the Control Plane - [Read more](/articles/install/standalone-agent).
 
-:::tip
-Testkube includes [AI Agents](/articles/ai-agents) that help with troubleshooting, analysis, and remediation of your tests - see the [AI overview](/articles/testkube-ai-overview) to get started.
-:::
+## What You Can Do with Testkube
+
+Testkube covers the whole testing lifecycle in one place:
+
+- **Create** - bring the tests you already have, with any testing tool, or write new ones with [AI Test Creation](/articles/ai-test-creation-getting-started) and the [Workflow Wizard](/articles/test-workflows-create-wizard).
+- **Orchestrate** - decide what runs, when and how with [Test Workflows](/articles/test-workflows), and [trigger them](/articles/triggering-overview) from CI/CD, schedules, Kubernetes events, the API or the CLI.
+- **Execute** - run every test as a native job in your own clusters with [Runners](/articles/agents-overview), and scale out with [parallelization and sharding](/articles/test-workflows-parallel).
+- **Analyze** - see [results, logs and artifacts](/articles/results-overview) from every run in one place, and track quality with [Insights](/articles/test-insights) and [Workflow Health](/articles/workflow-health).
+
+## Testkube AI
+
+Testkube AI works inside your environment, with the logs and history from every run - [Read more](/articles/testkube-ai-overview).
+
+export const AiCardList = (input) => (
+  <section className={clsx("row indent--min")}>
+    {[
+      {
+        icon: "✨",
+        label: "AI Test Creation",
+        description:
+          "Describe what you want to verify in plain language, and get a test that runs in your environment and lands in your repository.",
+        href: "/articles/ai-test-creation-getting-started",
+        type: "intro",
+      },
+      {
+        icon: "🤖",
+        label: "AI Agents",
+        description:
+          "Let agents investigate failures, analyze trends and propose fixes, on demand or triggered by your executions.",
+        href: "/articles/ai-agents",
+        type: "intro",
+      },
+      {
+        icon: "🔌",
+        label: "MCP Server",
+        description:
+          "Connect Claude, Cursor, Copilot or any MCP-compatible tool to run tests and inspect results in your Testkube environment.",
+        href: "/articles/mcp-overview",
+        type: "intro",
+      },
+      {
+        icon: "🛡️",
+        label: "AI Governance",
+        description:
+          "Control who can use which AI Agents and models, set token limits, and trace and audit what AI did.",
+        href: "/articles/ai-governance",
+        type: "intro",
+      },
+    ].map((item, i) => (
+      <article key={i} className="col padding--sm intro__card">
+        <DocCard item={item} />
+      </article>
+    ))}
+  </section>
+);
+
+<AiCardList />
 
 ## Learn More About Testkube
 
