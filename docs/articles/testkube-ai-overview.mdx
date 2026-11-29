@@ -1,16 +1,37 @@
 ---
-description: Map of Testkube AI features, covering the AI Assistant, default and custom AI Agents, AI Agent Triggers, AI Models, the Testkube MCP Server and Agent Skills, with links to each.
+description: Map of Testkube AI features, covering AI Test Creation, AI Agents with the AI Assistant and AI Agent Triggers, the Testkube MCP Server and Agent Skills, and AI Models, with links to each.
 ---
 
 # Testkube AI Overview
 
-Testkube AI brings intelligent automation and assistance to your continuous testing pipelines. From
-interactive troubleshooting in the Dashboard to fully automated failure analysis triggered by pipeline
-events, Testkube AI helps both QA engineers and DevOps teams work faster and more effectively.
+Testkube AI works inside your environment, with the logs, artifacts and history from every test run, so it
+knows your tests. It has three parts:
 
-## AI Assistant
+- **[AI Test Creation](#ai-test-creation)** - describe what you want to verify, and get a running test.
+- **[AI Agents](#ai-agents)** - investigate failures, analyze trends and propose fixes, in a chat or on their own.
+- **[Testkube MCP Server](#testkube-mcp-server)** - connect your own AI tools to your Testkube environment.
 
-The [AI Assistant](/articles/ai-assistant-overview) is your entry point to Testkube AI — an always-available
+## AI Test Creation
+
+[AI Test Creation](/articles/ai-test-creation-getting-started) writes tests from a description in plain language.
+The AI generates the test files, runs them in your environment in an isolated Sandbox, and shows you the code and
+the execution results, so you can review them and keep refining in chat.
+
+- Start from a prompt in the Test Catalog, with the testing framework of your choice
+- Work on an existing repository from [GitHub](/articles/ai-test-creation-github) or [GitLab](/articles/ai-test-creation-gitlab), and push the changes to a branch for review
+- Keep related tests together in [Test Bundles](/articles/ai-test-creation-test-bundles)
+
+[Learn more about AI Test Creation →](/articles/ai-test-creation-getting-started)
+
+## AI Agents
+
+[AI Agents](/articles/ai-agents) are the core of Testkube AI — customizable, LLM-powered workers that
+perform analysis and automation tasks using [MCP (Model Context Protocol)](https://modelcontextprotocol.io)
+tools to interact with your workflows, executions, and external systems.
+
+### AI Assistant
+
+The [AI Assistant](/articles/ai-assistant-overview) is where you chat with AI Agents, an always-available
 chat interface in the Testkube Dashboard. Open it from the bottom-left button to ask questions, analyze
 failures, or run any AI Agent interactively.
 
@@ -19,12 +40,6 @@ failures, or run any AI Agent interactively.
 - Switch between AI Agents and LLM models on the fly
 
 [Learn more about the AI Assistant →](/articles/ai-assistant-overview)
-
-## AI Agents
-
-[AI Agents](/articles/ai-agents) are the core of Testkube AI — customizable, LLM-powered workers that
-perform analysis and automation tasks using [MCP (Model Context Protocol)](https://modelcontextprotocol.io)
-tools to interact with your workflows, executions, and external systems.
 
 ### Default Agents
 
@@ -49,7 +64,7 @@ can access. Connect external MCP Servers (GitHub, Slack, Jira, etc.) to extend a
 
 [Learn more about AI Agents →](/articles/ai-agents)
 
-## AI Agent Triggers
+### AI Agent Triggers
 
 [AI Agent Triggers](/articles/ai-triggers) turn agents into automated pipeline components that react to
 events without human intervention. Configure a trigger to automatically run an agent when:
@@ -63,14 +78,6 @@ context variables, and deduplication to prevent duplicate sessions.
 
 [Learn more about AI Agent Triggers →](/articles/ai-triggers)
 
-## AI Models
-
-Testkube AI works with your choice of LLM. Platform models are provided out of the box, and you can
-[add your own models](/articles/ai-models) (OpenAI, Azure OpenAI, or any OpenAI-compatible service)
-to use specific models for different agents or tasks.
-
-[Learn more about Configuring AI Models →](/articles/ai-models)
-
 ## Testkube MCP Server
 
 The [Testkube MCP Server](/articles/mcp-overview) implements the Model Context Protocol standard, enabling
@@ -79,7 +86,7 @@ environment. Run workflows, analyze failures, and manage tests using natural lan
 
 [Learn more about the MCP Server →](/articles/mcp-overview)
 
-## Testkube Agent Skills
+### Testkube Agent Skills
 
 [Testkube Agent Skills](/articles/testkube-skills) are open source skills that teach AI coding
 agents how to work with Testkube — discovering the tests in a repository, authoring valid
@@ -91,16 +98,25 @@ GitHub Copilot, Codex, and Cursor.
 
 [Learn more about Testkube Agent Skills →](/articles/testkube-skills)
 
+## AI Models
+
+Testkube AI works with your choice of LLM. Platform models are provided out of the box, and you can
+[add your own models](/articles/ai-models) (OpenAI, Azure OpenAI, or any OpenAI-compatible service)
+to use specific models for different agents or tasks.
+
+[Learn more about Configuring AI Models →](/articles/ai-models)
+
 ---
 
 ## Getting Started
 
-1. **Enable AI** — [Configuration Quick Start](/articles/ai-enabling)
-2. **Try the AI Assistant** — Open it from the Dashboard and ask a default agent to analyze a recent execution
-3. **Create a custom agent** — [Define an agent](/articles/defining-ai-agents) tailored to your workflow, or start from an [example](/articles/ai-agent-examples-overview)
-4. **Automate with triggers** — [Set up a trigger](/articles/ai-triggers) to run agents automatically on failures or on a schedule
-5. **Connect your IDE** — [Configure the MCP Server](/articles/mcp-overview) for AI-assisted testing in your editor
-6. **Teach your coding agent** — [Install the Testkube Agent Skills](/articles/testkube-skills) so it knows how to discover, author, and run tests
+1. **Enable AI** - [Configuration Quick Start](/articles/ai-enabling)
+2. **Create a test with AI** - [Describe your first test](/articles/ai-test-creation-getting-started) and review what the AI writes and runs
+3. **Try the AI Assistant** - Open it from the Dashboard and ask a default agent to analyze a recent execution
+4. **Create a custom agent** - [Define an agent](/articles/defining-ai-agents) tailored to your workflow, or start from an [example](/articles/ai-agent-examples-overview)
+5. **Automate with triggers** - [Set up a trigger](/articles/ai-triggers) to run agents automatically on failures or on a schedule
+6. **Connect your IDE** - [Configure the MCP Server](/articles/mcp-overview) for AI-assisted testing in your editor
+7. **Teach your coding agent** - [Install the Testkube Agent Skills](/articles/testkube-skills) so it knows how to discover, author, and run tests
 
 ## Reference
 

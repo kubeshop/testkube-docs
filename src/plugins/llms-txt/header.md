@@ -1,6 +1,6 @@
 # Testkube Documentation
 
-> Testkube is the open testing platform for AI-driven engineering teams. It provides a single platform for creating, running and analyzing tests across any testing tool, any environment and any pipeline, with tests executed inside your own Kubernetes clusters.
+> Testkube is the testing platform for the agentic SDLC. It gives teams and AI agents one place to create, orchestrate, execute and analyze tests with any testing tool, triggered from any pipeline and executed inside your own Kubernetes clusters.
 
 Key concepts for working with Testkube:
 
