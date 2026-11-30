@@ -169,9 +169,9 @@ A few things work differently for these resources:
 - **A Skill reads its `SKILL.md` from its own namespace.** With `skillFrom.configMapKeyRef`, the ConfigMap must be in the same
   namespace as the Skill or AI Agent that names it (see [Skills](/articles/control-plane-resources#skills)).
 - **Boards belong to the Organization.** A Board is shared by all the Environments of an Organization, so Boards of the same name in
-  two namespaces target the same Board, even when the namespaces sync into different Environments. The first to sync keeps it, and
-  the other is refused (see [GitOps Ownership per Namespace](#gitops-ownership-per-namespace)). Give each Board a name that is
-  unique across the Organization.
+  two namespaces target the same Board, even when the namespaces sync into different Environments. The runner syncs only one of
+  them, by the rule in [Resources with the Same Name in Several Namespaces](#resources-with-the-same-name-in-several-namespaces),
+  applied across all the namespaces it watches. Give each Board a name that is unique across the Organization.
 
 ## Resources with the Same Name in Several Namespaces
 
@@ -188,8 +188,9 @@ the **same** Environment both have a resource of the same kind and name, for exa
   If that one can't take over, for example because it's invalid or carries `testkube.io/no-gitops-sync`, the resource is deleted
   from the Control Plane instead.
 
-Resources of the same name in namespaces that sync into **different** Environments don't collide, except Boards, which belong to the
-Organization.
+Resources of the same name in namespaces that sync into **different** Environments don't collide, except Boards: a Board belongs to
+the Organization, so the rule applies to Boards across every namespace the runner watches, and the Board that wins is still synced
+from its own namespace into its own Environment.
 
 :::tip
 Give the resources of each namespace names that are unique within the Environment, for example with a team prefix (`team-a-smoke`),
