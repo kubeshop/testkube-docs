@@ -187,6 +187,10 @@ the **same** Environment both have a resource of the same kind and name, for exa
 - **Deleting the winner hands the name over.** When you delete the resource that synced, the runner syncs the next one in its place.
   If that one can't take over, for example because it's invalid or carries `testkube.io/no-gitops-sync`, the resource is deleted
   from the Control Plane instead.
+- **A resource that synced first keeps its name until it's deleted.** When you start watching a namespace that holds an older
+  resource of the same name, the older one wins, but the resource that synced first still owns the Control Plane resource, so the
+  older one is refused with an ownership conflict. Delete the resource that synced first: the runner then deletes it from the
+  Control Plane and syncs the older one in its place.
 
 Resources of the same name in namespaces that sync into **different** Environments don't collide, except Boards: a Board belongs to
 the Organization, so the rule applies to Boards across every namespace the runner watches, and the Board that wins is still synced
