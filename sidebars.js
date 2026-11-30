@@ -1076,6 +1076,11 @@ const sidebars = {
             },
             {
               type: "doc",
+              label: "Syncing Several Namespaces",
+              id: "articles/gitops-multiple-namespaces",
+            },
+            {
+              type: "doc",
               label: "Control Plane Resources as Code",
               id: "articles/control-plane-resources",
             },

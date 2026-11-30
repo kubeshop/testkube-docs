@@ -161,7 +161,7 @@ A name appears once across an AI Agent's `skills` and `skillRefs`, and a referen
 reference never deletes the Skill, and deleting a Skill that an AI Agent refers to is refused with a `409` that names the agent.
 
 A runner with the GitOps capability can also read a Skill, or an AI Agent's own Skill, from a real `SKILL.md` kept in a ConfigMap
-in its namespace, so the file in Git is the source:
+in the same namespace, so the file in Git is the source:
 
 ```yaml
 apiVersion: ai.testkube.io/v1alpha1
@@ -306,7 +306,9 @@ Errors are [problem details](https://www.rfc-editor.org/rfc/rfc9457) (`applicati
 
 A runner with the GitOps capability syncs these manifests from its namespace once you install it with the Control Plane resources
 turned on. The setup, the Helm values and how syncing these kinds differs from Test Workflows are described in
-[Syncing Control Plane Resources](/articles/gitops-overview#syncing-control-plane-resources).
+[Syncing Control Plane Resources](/articles/gitops-overview#syncing-control-plane-resources). A runner can
+also sync them from several namespaces, each into its own Environment, see
+[Syncing Several Namespaces with One Runner](/articles/gitops-multiple-namespaces#syncing-control-plane-resources-from-several-namespaces).
 
 `testkube.io/no-gitops-sync` pauses the sync of one resource (see
 [Temporarily Pausing GitOps Sync](/articles/gitops-overview#temporarily-pausing-gitops-sync)):
@@ -403,6 +405,9 @@ spec:
    is kept.
 
 A transfer happens only when the new runner syncs the resource. A delete can't transfer it: only the owner can delete the resource.
+
+The annotation names a runner, not a namespace, so it can't move a resource between two namespaces that the same runner syncs. See
+[Moving a Resource to Another Namespace of the Same Runner](/articles/gitops-multiple-namespaces#moving-a-resource-to-another-namespace-of-the-same-runner).
 
 :::caution
 Boards belong to the Organization. Runners connected to different Environments sync to the same Board when their manifests have the
