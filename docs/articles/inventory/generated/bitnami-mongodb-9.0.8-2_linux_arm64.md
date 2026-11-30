@@ -103,6 +103,26 @@ NewNTUnicodeString does not check for string length overflow. When provided with
 </details></td></tr>
 
 <tr><td valign="top">
+<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 0" src="https://img.shields.io/badge/H-0-lightgrey"/> <img alt="medium: 0" src="https://img.shields.io/badge/M-0-lightgrey"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>github.com/gorilla/websocket</strong> <code>1.5.3</code> (golang)</summary>
+
+<small><code>pkg:golang/github.com/gorilla/websocket@1.5.3</code></small><br/>
+<a href="https://scout.docker.com/v/GHSA-w67g-5rqw-f597?s=golang&n=websocket&ns=github.com%2Fgorilla&t=golang&vr=%3E%3D1.5.3%2C%3C1.5.4-0.20240701034025-d67f41855da4"><img alt="unspecified : GHSA--w67g--5rqw--f597" src="https://img.shields.io/badge/GHSA--w67g--5rqw--f597-lightgrey?label=unspecified%20&labelColor=lightgrey"/></a> 
+
+<table>
+<tr><td>Affected range</td><td><code>>=1.5.3<br/><1.5.4-0.20240701034025-d67f41855da4</code></td></tr>
+<tr><td>Fixed version</td><td><code>1.5.4-0.20240701034025-d67f41855da4</code></td></tr>
+</table>
+
+<details><summary>Description</summary>
+<blockquote>
+
+Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket
+
+</blockquote>
+</details>
+</details></td></tr>
+
+<tr><td valign="top">
 <details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 0" src="https://img.shields.io/badge/H-0-lightgrey"/> <img alt="medium: 0" src="https://img.shields.io/badge/M-0-lightgrey"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>golang.org/x/crypto</strong> <code>0.58.0</code> (golang)</summary>
 
 <small><code>pkg:golang/golang.org/x/crypto@0.58.0</code></small><br/>
@@ -119,26 +139,6 @@ NewNTUnicodeString does not check for string length overflow. When provided with
 The golang.org/x/crypto/openpgp package is unsafe by design, has numerous known security issues, is not maintained, and should not be used.
 
 If you are required to interoperate with OpenPGP systems and need a maintained package, consider github.com/ProtonMail/go-crypto/openpgp which is a maintained fork that aims to be a drop-in replacement for this package.
-
-</blockquote>
-</details>
-</details></td></tr>
-
-<tr><td valign="top">
-<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 0" src="https://img.shields.io/badge/H-0-lightgrey"/> <img alt="medium: 0" src="https://img.shields.io/badge/M-0-lightgrey"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>github.com/gorilla/websocket</strong> <code>1.5.3</code> (golang)</summary>
-
-<small><code>pkg:golang/github.com/gorilla/websocket@1.5.3</code></small><br/>
-<a href="https://scout.docker.com/v/GHSA-w67g-5rqw-f597?s=golang&n=websocket&ns=github.com%2Fgorilla&t=golang&vr=%3E%3D1.5.3%2C%3C1.5.4-0.20240701034025-d67f41855da4"><img alt="unspecified : GHSA--w67g--5rqw--f597" src="https://img.shields.io/badge/GHSA--w67g--5rqw--f597-lightgrey?label=unspecified%20&labelColor=lightgrey"/></a> 
-
-<table>
-<tr><td>Affected range</td><td><code>>=1.5.3<br/><1.5.4-0.20240701034025-d67f41855da4</code></td></tr>
-<tr><td>Fixed version</td><td><code>1.5.4-0.20240701034025-d67f41855da4</code></td></tr>
-</table>
-
-<details><summary>Description</summary>
-<blockquote>
-
-Gorilla WebSocket Uses Cryptographically Weak PRNG for WebSocket Mask Key in github.com/gorilla/websocket
 
 </blockquote>
 </details>
