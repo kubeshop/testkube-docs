@@ -183,7 +183,7 @@ the **same** Environment both have a resource of the same kind and name, for exa
   sorts first alphabetically wins.
 - **The other is refused.** The runner doesn't sync it and logs
   `another namespace of the same Environment already has a resource with this name`, naming the namespace that wins. It isn't
-  retried until it changes.
+  retried until it changes. Deleting a refused resource leaves the resource that won as it is, even one that pauses its sync.
 - **Deleting the winner hands the name over.** When you delete the resource that synced, the runner syncs the next one in its place.
   If that one can't take over, for example because it's invalid or carries `testkube.io/no-gitops-sync`, the resource is deleted
   from the Control Plane instead.
