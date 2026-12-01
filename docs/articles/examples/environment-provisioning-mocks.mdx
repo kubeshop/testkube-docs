@@ -1,0 +1,283 @@
+---
+description: Example Test Workflows that start a Prism mock of a service from its OpenAPI file in a temporary namespace, install the application with the mock as its backend, run tests against it and remove the namespace again, reusing the ServiceAccount, teardown and cleanup of the Helm example.
+---
+
+import RequiresCommercialWorkflows from "../_commercial-workflows-note.mdx";
+
+# Provisioning an Environment with Mocked Services
+
+An application under test usually calls other services. Running all of them in every temporary environment is slow,
+and some of them need data or credentials that a test environment should not have. This example replaces such a
+service with a mock: [Prism](https://stoplight.io/open-source/prism) reads the OpenAPI file of the service and answers
+each request with the example that the file defines for it.
+
+The example builds on [Provisioning an Environment with Helm](environment-provisioning-helm) and follows the pattern
+described in [Provisioning Test Environments](environment-provisioning). It installs
+[podinfo](https://github.com/stefanprodan/podinfo) with the `backend` value of its chart pointing at the mock, so that
+podinfo passes the requests of its `/api/echo` endpoint on to the mock and returns its answers. Replace the OpenAPI
+file with the one of the service your application calls, and the `backend` value with the setting from which your
+application reads the address of that service.
+
+<RequiresCommercialWorkflows />
+
+## Prerequisites
+
+This example reuses the following resources, so create them first:
+
+- The `env-provisioner` ServiceAccount from the [Helm example](environment-provisioning-helm#prerequisites). It already
+  allows the ConfigMap, Deployment and Service that the mock consists of.
+- The [teardown Workflow](environment-provisioning-helm#the-teardown-workflow) `env-helm-teardown` and the
+  [cleanup Workflow](environment-provisioning-helm#the-cleanup-workflow) `env-helm-cleanup` of the Helm example.
+- The [test Workflow](environment-provisioning#the-test-workflow) `env-smoke-test`.
+
+## The Provisioning Workflow
+
+```yaml title="Provisioning Workflow"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-mock-provision
+spec:
+  config:
+    namespace:
+      type: string
+  content:
+    files:
+      - path: /mock/openapi.yaml
+        content: |
+          openapi: 3.0.3
+          info:
+            title: Backend
+            version: 1.0.0
+          paths:
+            /api/echo:
+              post:
+                requestBody:
+                  content:
+                    application/json:
+                      schema: {}
+                responses:
+                  "202":
+                    description: Accepted
+                    content:
+                      application/json:
+                        example:
+                          source: backend-mock
+                          message: Hello from the mock backend
+      - path: /mock/backend-mock.yaml
+        content: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: backend-mock
+          spec:
+            replicas: 1
+            selector:
+              matchLabels:
+                app: backend-mock
+            template:
+              metadata:
+                labels:
+                  app: backend-mock
+              spec:
+                containers:
+                  - name: prism
+                    image: stoplight/prism:5.14.3
+                    args: ["mock", "-h", "0.0.0.0", "-p", "4010", "/spec/openapi.yaml"]
+                    ports:
+                      - containerPort: 4010
+                    readinessProbe:
+                      tcpSocket:
+                        port: 4010
+                      periodSeconds: 2
+                    volumeMounts:
+                      - name: spec
+                        mountPath: /spec
+                volumes:
+                  - name: spec
+                    configMap:
+                      name: backend-spec
+          ---
+          apiVersion: v1
+          kind: Service
+          metadata:
+            name: backend-mock
+          spec:
+            selector:
+              app: backend-mock
+            ports:
+              - port: 4010
+                targetPort: 4010
+  pod:
+    serviceAccountName: env-provisioner
+  container:
+    image: alpine/k8s:1.32.3
+  steps:
+    - name: Create namespace
+      shell: |
+        date +%s > /data/started
+        cat <<EOF | kubectl create -f -
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: {{ config.namespace }}
+          labels:
+            testkube.io/ephemeral-environment: "true"
+        EOF
+    - name: Start the mock backend
+      shell: |
+        kubectl create configmap backend-spec --from-file=openapi.yaml=/mock/openapi.yaml \
+          --namespace "{{ config.namespace }}"
+        kubectl apply -f /mock/backend-mock.yaml --namespace "{{ config.namespace }}"
+        kubectl rollout status deployment/backend-mock \
+          --namespace "{{ config.namespace }}" --timeout 3m
+        date +%s > /data/mocked
+    - name: Install chart
+      shell: |
+        helm upgrade --install podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version 6.17.0 \
+          --namespace "{{ config.namespace }}" \
+          --set backend=http://backend-mock:4010/api/echo \
+          --wait --timeout 3m
+        date +%s > /data/installed
+        kubectl rollout status deployment/podinfo \
+          --namespace "{{ config.namespace }}" --timeout 3m
+        date +%s > /data/ready
+    - name: Publish environment URL
+      shell: |
+        echo -n "http://podinfo.{{ config.namespace }}.svc.cluster.local:9898" > /testkube/outputs/url
+    - name: Export provisioning metrics
+      shell: |
+        started=$(cat /data/started); mocked=$(cat /data/mocked)
+        installed=$(cat /data/installed); ready=$(cat /data/ready)
+        pods=$(kubectl get pods --namespace "{{ config.namespace }}" -o json | jq '.items | length')
+        mkdir -p /data/artifacts
+        cat > /data/artifacts/provisioning.lp <<EOF
+        environment_provisioning,provisioner=helm-prism,app=podinfo mock_seconds=$((mocked - started)),install_seconds=$((installed - mocked)),ready_wait_seconds=$((ready - installed)),total_seconds=$((ready - started)),pods=${pods}i
+        EOF
+      artifacts:
+        paths:
+          - /data/artifacts/*.lp
+```
+
+The Workflow is the provisioning Workflow of the Helm example with a mock added:
+
+- The `spec.content.files` property mounts two files into every step: `/mock/openapi.yaml`, the OpenAPI file of the
+  service that is mocked, and `/mock/backend-mock.yaml`, a Deployment that runs Prism and a Service in front of it.
+  The files are inline to keep the example self-contained. In your own Workflow, keep them in your repository and
+  mount them with [`content.git`](/articles/test-workflows-content).
+- The `Start the mock backend` step stores the OpenAPI file in the ConfigMap `backend-spec` under the key
+  `openapi.yaml`. The Prism container mounts the ConfigMap at `/spec`, where the key becomes the file
+  `/spec/openapi.yaml` that Prism serves. The step then creates the Deployment and the Service in the temporary
+  namespace and waits until Prism is ready.
+- The `Install chart` step sets the `backend` value of the chart to the URL of the mock. The short Service name
+  `backend-mock` resolves because the mock and the application run in the same namespace.
+- The `Export provisioning metrics` step adds the field `mock_seconds`, the time until the mock was ready, and tags the
+  record with `provisioner=helm-prism`, so these environments get their own series in
+  [Environment Metrics](environment-provisioning#environment-metrics).
+
+:::note
+Prism listens only on `127.0.0.1` unless it is started with `-h 0.0.0.0`, and the Service cannot reach it there. The
+readiness probe of the mock checks every 2 seconds instead of the default 10, which shortens the time until the mock is
+ready.
+
+Prism validates every request against the OpenAPI file. podinfo passes the request body on without a `Content-Type`
+header, so the operation declares a `requestBody` with an empty schema. Without a `requestBody`, Prism rejects the
+request with status 415, and with a schema of `type: object` with status 422.
+:::
+
+## The Test Workflow
+
+The [test Workflow](environment-provisioning#the-test-workflow) of the pattern checks that the application is up. This
+one checks that a request reaches the mock through the application:
+
+```yaml title="Test Workflow for the mocked service"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-mock-test
+spec:
+  config:
+    url:
+      type: string
+  steps:
+    - name: Call the application and its mocked backend
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          set -e
+          response=$(curl -sS --fail-with-body -X POST -H 'Content-Type: application/json' \
+            -d '{"hello":"world"}' "{{ config.url }}/api/echo")
+          echo "$response"
+          case "$response" in
+            *"Hello from the mock backend"*) echo "The answer came from the mock backend" ;;
+            *) echo "The answer did not come from the mock backend"; exit 1 ;;
+          esac
+```
+
+It passes only when the answer contains the `message` of the example in the OpenAPI file. podinfo answers with status
+200 even when the call to its backend fails, with `backend ... call failed` when it cannot reach the mock and with
+`backend ... response status code` when the mock rejects the request, so the Workflow checks the content of the answer
+rather than its status.
+
+## The Composite Workflow
+
+The composite Workflow provisions the environment, runs both test Workflows against it in parallel and removes it with
+the teardown Workflow of the Helm example. Deleting the namespace removes the mock together with the application.
+
+```yaml title="Composite Workflow"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-mock-suite
+spec:
+  steps:
+    - name: Provision environment
+      execute:
+        workflows:
+          - name: env-mock-provision
+            as: env
+            config:
+              namespace: "env-{{ execution.id }}"
+    - name: Run tests
+      execute:
+        workflows:
+          - name: env-smoke-test
+            config:
+              url: '{{ execution("env").outputs.url }}'
+          - name: env-mock-test
+            config:
+              url: '{{ execution("env").outputs.url }}'
+    - name: Tear down environment
+      condition: always
+      execute:
+        workflows:
+          - name: env-helm-teardown
+            config:
+              namespace: "env-{{ execution.id }}"
+```
+
+Run it like any other Workflow:
+
+```bash
+testkube run testworkflow env-mock-suite --watch
+```
+
+The log of the execution shows the provisioning, the two test executions running in parallel and the teardown:
+
+```text
+env-mock-provision-2 • scheduled (6b0b39b50e24955d2a04811f)
+env-mock-provision-2 • passed
+
+env-mock-test-1 • scheduled (6b0b39cf8efdcaade644118a)
+env-smoke-test-3 • scheduled (6b0b39cf8efdcaade644118c)
+env-mock-test-1 • passed
+env-smoke-test-3 • passed
+
+env-helm-teardown-4 • scheduled (6b0b39d48efdcaade64411bb)
+env-helm-teardown-4 • passed
+```
+
+## Cleaning Up
+
+The [cleanup Workflow](environment-provisioning-helm#the-cleanup-workflow) of the Helm example also deletes expired
+environments of this example, because the provisioning Workflow labels the namespace in the same way.
