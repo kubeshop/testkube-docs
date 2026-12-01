@@ -104,6 +104,10 @@ of `gitops.namespaces`, or a ClusterRole with `gitops.watchAllNamespaces`. The R
 Plane resources and the ConfigMaps Skills are read from when `gitops.controlPlaneResources.enabled` is set. A namespace must
 exist before the chart can create its Role in it.
 
+When you remove a namespace from the list, the runner stops watching it, but the resources it synced from that namespace stay in
+the Control Plane. Delete them there, or delete their custom resources before you remove the namespace, so the runner deletes them
+first.
+
 :::tip
 The runner reads its namespaces from the `GITOPS_NAMESPACES` environment variable, which the chart sets from these values. Each
 entry is `namespace`, `namespace=<environment-id>` or `*` for every namespace, separated by commas, for example
@@ -131,6 +135,9 @@ gitops:
 - **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same.
 - **`watchAllNamespaces` keeps the map.** With both values set, the namespaces of the map sync into their Environments, and every
   other namespace syncs into the runner's Environment.
+- **A runner with several Environments only syncs.** A runner with access to more than one Environment can't run executions yet.
+  Run the workflows of each Environment on another runner of that Environment, and see
+  [Running Workflows in Their Namespace](#running-workflows-in-their-namespace).
 
 ## Start-up Checks
 
@@ -240,8 +247,35 @@ To move a resource to a namespace of **another** runner, use the `testkube.io/gi
 
 When you set `gitops.namespaces` or `gitops.watchAllNamespaces`, the chart also makes the runner run a synced TestWorkflow in the
 namespace its custom resource comes from, when the runner is allowed to run executions there. Allow a namespace with
-`execution.additionalNamespaces` in the `testkube-runner` chart values. A workflow from a namespace the runner may not run
-executions in runs in the runner's default execution namespace, and `spec.job.namespace` on the workflow always takes precedence.
+`execution.additionalNamespaces` in the `testkube-runner` chart values. It's a map from namespace to the service account of its
+executions, not a list:
+
+```yaml
+gitops:
+  enabled: true
+  namespaces:
+    - testkube
+    - team-a
+    - team-b
+execution:
+  additionalNamespaces:
+    team-a:
+      serviceAccount:
+        autoCreate: true
+```
+
+With these values, a workflow from `team-a` runs in `team-a`. A workflow from `team-b`, where the runner may not run executions,
+runs in the runner's default execution namespace. `spec.job.namespace` on the workflow always takes precedence.
+
+This needs a runner with access to one Environment: a runner with several Environments only syncs (see
+[Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+
+## Running More Than One Replica
+
+The runner elects a leader among its replicas, and only the leader syncs. The others wait, and one of them takes over within
+seconds when the leader stops, so you can run more than one replica, for example during a rolling upgrade. The leader holds a
+Kubernetes Lease named `testkube-controllers-<runner deployment name>` in the runner's namespace, which the chart grants it access
+to.
 
 ## The Full `testkube` Chart
 
