@@ -1,22 +1,27 @@
 ---
-description: Example Test Workflows that start a Prism mock of a service from its OpenAPI file in a temporary namespace, install the application with the mock as its backend, run tests against it and remove the namespace again, reusing the ServiceAccount, teardown and cleanup of the Helm example.
+description: Example Test Workflows that mock a service with Prism from its OpenAPI file, install the application against the mock in a temporary namespace, test it and remove the namespace again.
 ---
 
 import RequiresCommercialWorkflows from "../_commercial-workflows-note.mdx";
 
 # Provisioning an Environment with Mocked Services
 
-An application under test usually calls other services. Running all of them in every temporary environment is slow,
-and some of them need data or credentials that a test environment should not have. This example replaces such a
-service with a mock: [Prism](https://stoplight.io/open-source/prism) reads the OpenAPI file of the service and answers
-each request with the example that the file defines for it.
+This example replaces a service that the application under test calls with a mock, so the temporary environment does
+not need to run that service or hold its data and credentials. [Prism](https://stoplight.io/open-source/prism) reads
+the OpenAPI file of the service and answers each request with the example that the file defines for it.
 
 The example builds on [Provisioning an Environment with Helm](environment-provisioning-helm) and follows the pattern
 described in [Provisioning Test Environments](environment-provisioning). It installs
-[podinfo](https://github.com/stefanprodan/podinfo) with the `backend` value of its chart pointing at the mock, so that
-podinfo passes the requests of its `/api/echo` endpoint on to the mock and returns its answers. Replace the OpenAPI
-file with the one of the service your application calls, and the `backend` value with the setting from which your
-application reads the address of that service.
+[podinfo](https://github.com/stefanprodan/podinfo) and sets the `backend` value of its chart to the address of the
+mock. podinfo sends the requests of its `/api/echo` endpoint to that address and returns the answers.
+
+To use the example with your own application:
+
+- Replace the OpenAPI file with the OpenAPI file of the service that your application calls.
+- Replace the `backend` value with the setting that tells your application the address of that service.
+- In the test Workflow, replace the request and the expected `message` with a request that your application passes on
+  to the service and a value that only the mock returns.
+- Replace the chart, its values and the published URL, as in the Helm example.
 
 <RequiresCommercialWorkflows />
 
@@ -162,9 +167,10 @@ spec:
 The Workflow is the provisioning Workflow of the Helm example with a mock added:
 
 - The `spec.content.files` property mounts two files into every step: `/mock/openapi.yaml`, the OpenAPI file of the
-  service that is mocked, and `/mock/backend-mock.yaml`, a Deployment that runs Prism and a Service in front of it.
-  The files are inline to keep the example self-contained. In your own Workflow, keep them in your repository and
-  mount them with [`content.git`](/articles/test-workflows-content).
+  service that the mock replaces, and `/mock/backend-mock.yaml`, a Deployment that runs Prism and a Service in front
+  of it. Keep the `-h 0.0.0.0` argument of the Prism container: without it, Prism listens only on `127.0.0.1`, and the
+  Service cannot reach it. The files are inline to keep the example self-contained. In your own Workflow, keep them
+  in your repository and mount them with [`content.git`](/articles/test-workflows-content).
 - The `Start the mock backend` step stores the OpenAPI file in the ConfigMap `backend-spec` under the key
   `openapi.yaml`. The Prism container mounts the ConfigMap at `/spec`, where the key becomes the file
   `/spec/openapi.yaml` that Prism serves. The step then creates the Deployment and the Service in the temporary
@@ -176,13 +182,12 @@ The Workflow is the provisioning Workflow of the Helm example with a mock added:
   [Environment Metrics](environment-provisioning#environment-metrics).
 
 :::note
-Prism listens only on `127.0.0.1` unless it is started with `-h 0.0.0.0`, and the Service cannot reach it there. The
-readiness probe of the mock checks every 2 seconds instead of the default 10, which shortens the time until the mock is
-ready.
+Prism checks every request against the OpenAPI file and rejects a request that does not match it. podinfo still answers
+with status 200 when the mock rejects a request, so a mismatch is easy to miss. Make sure that each operation in your
+OpenAPI file accepts the requests that your application sends. In this example, podinfo sends the request body without
+a `Content-Type` header, so the operation declares a `requestBody` with an empty schema.
 
-Prism validates every request against the OpenAPI file. podinfo passes the request body on without a `Content-Type`
-header, so the operation declares a `requestBody` with an empty schema. Without a `requestBody`, Prism rejects the
-request with status 415, and with a schema of `type: object` with status 422.
+The readiness probe of the mock checks every 2 seconds instead of the default 10 seconds, so the mock is ready sooner.
 :::
 
 ## The Test Workflow
@@ -214,10 +219,11 @@ spec:
           esac
 ```
 
-It passes only when the answer contains the `message` of the example in the OpenAPI file. podinfo answers with status
-200 even when the call to its backend fails, with `backend ... call failed` when it cannot reach the mock and with
-`backend ... response status code` when the mock rejects the request, so the Workflow checks the content of the answer
-rather than its status.
+The Workflow passes only when the answer contains the `message` of the example in the OpenAPI file. podinfo answers
+with status 200 even when the call to the mock fails, so the Workflow checks the content of the answer instead of its
+status. The answer then contains `backend ... call failed` when podinfo cannot reach the mock, or
+`backend ... response status code` when the mock rejects the request. When you adapt the test, check for a value that
+only the mock returns.
 
 ## The Composite Workflow
 
