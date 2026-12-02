@@ -278,6 +278,14 @@ testkube-cloud-api:
                   # New users added will automatically receive this environment role
                   default_role: run
                 - name: production_2
+              apiKeys:
+                - name: automation
+                  valueFrom:
+                    envRef: EXAMPLE_API_KEY
+                  organizationRole: member
+                  environments:
+                    - name: production_1
+                      role: run
               # These teams will be created when Testkube boots.
               teams:
                 - name: Frontend
@@ -293,6 +301,8 @@ Check out [Dex's connector documentation](https://dexidp.io/docs/connectors/) to
 :::tip
 For advanced automated User onboarding you can use the [REST API](/openapi/overview) to assign Users to Teams, Environments, Resource-Groups, etc.
 :::
+
+Use `apiKeys` to create API keys with explicit organization and environment roles. `valueFrom.envRef` references an environment variable containing the key. Environments are selected by name; omit `environments` for an organization-scoped key.
 
 **Disabling personal organizations**
 
