@@ -1,5 +1,5 @@
 ---
-description: Example Test Workflow that runs a Playwright project from GitHub and uploads its HTML and trace reports, plus a variant using the official Playwright Template.
+description: Run a Playwright project, upload its HTML and trace reports, or check a remote Chromium endpoint in a Test Workflow.
 ---
 
 import Tabs from "@theme/Tabs";
@@ -67,3 +67,77 @@ Clicking the trace opens the Playwright Trace UI
 Below is an example workflow for executing the Playwright project using an official Testkube Template.
 
 <SimplePlaywrightFromTemplate />
+
+## Check a remote Chromium endpoint
+
+If your Chromium browser runs outside the Testkube runner, use a small Node.js image to check the
+browser's CDP endpoint. This [hosted Chrome connection guide](https://cloudbrowser.tv/docs/connections)
+shows how to obtain the full endpoint URL.
+
+Create a Kubernetes Secret named `remote-browser` with a key named `cdp-url` in the namespace
+where the Test Workflow runs. Use a dedicated test browser and keep the endpoint URL out of Workflow
+YAML and logs. The runner needs network access to the endpoint and to the `npm` registry.
+
+The check opens an isolated context, loads an inline page, verifies its title, and closes the
+context. The check disconnects from Chromium. Later steps can reuse the endpoint while the browser is running.
+
+```yaml title="Remote Chromium smoke check"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: playwright-remote-cdp-smoke
+  namespace: testkube
+  labels:
+    docs: example
+spec:
+  content:
+    files:
+      - path: /data/remote-cdp-smoke.cjs
+        content: |-
+          const { strictEqual } = require("node:assert/strict");
+          const { chromium } = require("playwright-core");
+
+          async function main() {
+            const endpoint = process.env.BROWSER_CDP_URL;
+            if (!endpoint) {
+              console.error("BROWSER_CDP_URL is missing.");
+              process.exitCode = 1;
+              return;
+            }
+
+            const browser = await chromium.connectOverCDP(endpoint, { timeout: 15000 });
+            try {
+              const context = await browser.newContext();
+              try {
+                const page = await context.newPage();
+                await page.goto("data:text/html,<title>Testkube CDP check</title>", { timeout: 10000 });
+                strictEqual(await page.title(), "Testkube CDP check");
+                console.log("Remote Chromium check passed.");
+              } finally {
+                await context.close();
+              }
+            } finally {
+              await browser.close();
+            }
+          }
+
+          main().catch(() => {
+            console.error("Remote Chromium check failed. Check the endpoint and runner connectivity.");
+            process.exitCode = 1;
+          });
+  container:
+    workingDir: /data
+    image: node:22-bookworm-slim
+  steps:
+    - name: Install Playwright
+      shell: npm install --ignore-scripts --no-audit --no-fund --no-save playwright-core@1.65.2
+    - name: Check remote Chromium
+      run:
+        shell: node /data/remote-cdp-smoke.cjs
+        env:
+          - name: BROWSER_CDP_URL
+            valueFrom:
+              secretKeyRef:
+                name: remote-browser
+                key: cdp-url
+```
