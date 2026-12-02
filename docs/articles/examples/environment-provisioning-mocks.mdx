@@ -222,7 +222,9 @@ rather than its status.
 ## The Composite Workflow
 
 The composite Workflow provisions the environment, runs both test Workflows against it in parallel and removes it with
-the teardown Workflow of the Helm example. Deleting the namespace removes the mock together with the application.
+the teardown Workflow of the Helm example. Deleting the namespace removes the mock together with the application. The
+teardown gets `provisioner: helm-prism`, so its health record carries the same tag as the provisioning record of this
+example.
 
 ```yaml title="Composite Workflow"
 apiVersion: testworkflows.testkube.io/v1
@@ -254,6 +256,7 @@ spec:
           - name: env-helm-teardown
             config:
               namespace: "env-{{ execution.id }}"
+              provisioner: helm-prism
 ```
 
 Run it like any other Workflow:

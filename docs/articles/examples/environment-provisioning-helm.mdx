@@ -153,6 +153,9 @@ spec:
   config:
     namespace:
       type: string
+    provisioner:
+      type: string
+      default: helm
   pod:
     serviceAccountName: env-provisioner
   container:
@@ -161,6 +164,10 @@ spec:
     - name: Export environment health metrics
       optional: true
       shell: |
+        if ! kubectl get namespace "{{ config.namespace }}" > /dev/null 2>&1; then
+          echo "Namespace {{ config.namespace }} no longer exists, skipping the health record"
+          exit 0
+        fi
         restarts=$(kubectl get pods --namespace "{{ config.namespace }}" -o json \
           | jq '[.items[].status.containerStatuses[]?.restartCount] | add // 0')
         warnings=$(kubectl get events --namespace "{{ config.namespace }}" --field-selector type=Warning -o json \
@@ -169,7 +176,7 @@ spec:
           | jq 'now - (.metadata.creationTimestamp | fromdateiso8601) | floor')
         mkdir -p /data/artifacts
         cat > /data/artifacts/environment.lp <<EOF
-        environment_health,provisioner=helm,app=podinfo container_restarts=${restarts}i,warning_events=${warnings}i,lifetime_seconds=${age}i
+        environment_health,provisioner={{ config.provisioner }},app=podinfo container_restarts=${restarts}i,warning_events=${warnings}i,lifetime_seconds=${age}i
         EOF
       artifacts:
         paths:
@@ -188,6 +195,11 @@ The `Export environment health metrics` step runs first, while the environment s
 application behaved during the tests ([Environment Metrics](environment-provisioning#environment-metrics)). It is
 `optional`, and the next step has `condition: always`, so that a failure to collect the metrics never keeps the
 environment from being removed.
+
+The step skips the record when the namespace no longer exists, for example because the
+[cleanup Workflow](#the-cleanup-workflow) removed it first. The `provisioner` config value sets the `provisioner` tag
+of the record. It defaults to `helm`, and the [mocked services example](environment-provisioning-mocks) sets it to
+`helm-prism`.
 
 ## The Composite Workflow
 

@@ -144,24 +144,25 @@ The provisioning and teardown Workflows of the examples also measure the environ
 [Influx Line Protocol](/articles/custom-metrics-in-insights) and uploads it as an artifact, which makes the values
 available as custom metrics in [Insights](/articles/test-insights).
 
-| Metric                                        | Written by   | Meaning                                                                    |
-| --------------------------------------------- | ------------ | -------------------------------------------------------------------------- |
-| `environment_provisioning_total_seconds`      | Provisioning | Time from the start of the provisioning until the application is ready     |
-| `environment_provisioning_install_seconds`    | Provisioning | Time for the Helm installation, or until ArgoCD reports `Synced`           |
-| `environment_provisioning_ready_wait_seconds` | Provisioning | Time from the end of the installation until every Pod is available         |
-| `environment_provisioning_cluster_seconds`    | Provisioning | Time to create the virtual cluster (vCluster only)                         |
-| `environment_provisioning_pods`               | Provisioning | Number of Pods in the temporary namespace                                  |
-| `environment_provisioning_resources`          | Provisioning | Number of resources the Application manages (ArgoCD only)                  |
-| `environment_health_container_restarts`       | Teardown     | Container restarts in the environment, counted before it is removed        |
-| `environment_health_warning_events`           | Teardown     | Kubernetes `Warning` events in the namespace, counted before it is removed |
-| `environment_health_lifetime_seconds`         | Teardown     | Age of the temporary namespace when it is removed                          |
+| Metric                                        | Written by   | Meaning                                                                                |
+| --------------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
+| `environment_provisioning_total_seconds`      | Provisioning | Time from the start of the provisioning until the application is ready                 |
+| `environment_provisioning_install_seconds`    | Provisioning | Time for the Helm installation, or until ArgoCD reports `Synced`                       |
+| `environment_provisioning_ready_wait_seconds` | Provisioning | Time from the end of the installation until every Pod is available                     |
+| `environment_provisioning_cluster_seconds`    | Provisioning | Time to create the virtual cluster (vCluster only)                                     |
+| `environment_provisioning_mock_seconds`       | Provisioning | Time from the start of the provisioning until the mock is ready (mocked services only) |
+| `environment_provisioning_pods`               | Provisioning | Number of Pods in the temporary namespace                                              |
+| `environment_provisioning_resources`          | Provisioning | Number of resources the Application manages (ArgoCD only)                              |
+| `environment_health_container_restarts`       | Teardown     | Container restarts in the environment, counted before it is removed                    |
+| `environment_health_warning_events`           | Teardown     | Kubernetes `Warning` events in the namespace, counted before it is removed             |
+| `environment_health_lifetime_seconds`         | Teardown     | Age of the temporary namespace when it is removed                                      |
 
 The two health metrics show how the application behaved while it was tested. A restart or a `Warning` event, such as
 a failed probe or an out-of-memory kill, points at a problem even when every test passed.
 
-Every record carries a `provisioner` tag (`helm`, `argocd` or `vcluster`) and an `app` tag, so a report in Insights
-can segment a metric by them, for example to compare how long the three ways of provisioning take. The name of the
-namespace is not a tag on purpose: it is unique for every execution and would create a new series each time.
+Every record carries a `provisioner` tag (`helm`, `argocd`, `vcluster` or `helm-prism`) and an `app` tag, so a report
+in Insights can segment a metric by them, for example to compare how long the three ways of provisioning take. The name
+of the namespace is not a tag on purpose: it is unique for every execution and would create a new series each time.
 
 The board below charts these metrics for the three examples, each report segmented by the `provisioner` tag. See
 [Test Insights](/articles/test-insights) for how to build a board.

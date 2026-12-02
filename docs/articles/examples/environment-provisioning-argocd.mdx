@@ -206,6 +206,10 @@ spec:
     - name: Export environment health metrics
       optional: true
       shell: |
+        if ! kubectl get namespace "{{ config.namespace }}" > /dev/null 2>&1; then
+          echo "Namespace {{ config.namespace }} no longer exists, skipping the health record"
+          exit 0
+        fi
         restarts=$(kubectl get pods --namespace "{{ config.namespace }}" -o json \
           | jq '[.items[].status.containerStatuses[]?.restartCount] | add // 0')
         warnings=$(kubectl get events --namespace "{{ config.namespace }}" --field-selector type=Warning -o json \
