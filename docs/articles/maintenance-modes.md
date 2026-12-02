@@ -1,0 +1,215 @@
+---
+description: Put a Testkube Control Plane or a single Runner into drain or read-only maintenance mode with the CLI or Helm, see what each mode stops, and use them to move a Control Plane with almost no downtime.
+---
+
+# Maintenance Modes
+
+Maintenance modes let you stop new work in Testkube without stopping Testkube itself. Use them
+to upgrade or move a Control Plane, to take a Runner out of rotation, or to keep a copy of a
+Control Plane open for inspection while nothing changes in it.
+
+There are three modes, from least to most restrictive:
+
+| Mode        | New executions, cron schedules, triggers and webhooks | Running executions                            | Reads and dashboard | Other changes |
+| ----------- | ----------------------------------------------------- | --------------------------------------------- | ------------------- | ------------- |
+| `none`      | Run                                                   | Run                                           | Work                | Allowed       |
+| `drain`     | Stopped                                               | Finish, and keep reporting logs and artifacts | Work                | Allowed       |
+| `read-only` | Stopped                                               | Their reports are refused                     | Work                | Refused       |
+
+You can set a mode on the whole Control Plane, or on one Runner. A Runner obeys the stricter of
+the two.
+
+:::info
+Maintenance modes need a Control Plane and Runners on a release that supports them. An older
+Runner ignores the modes, but the Control Plane still hands it no new executions and refuses its
+writes. An older Control Plane answers the CLI commands below with _the Control Plane does not
+support maintenance mode_.
+:::
+
+## What each mode does
+
+### Drain
+
+Drain stops everything that starts new work, and lets the work already in progress finish:
+
+- No new executions start: running a Workflow from the dashboard, the CLI or the API returns
+  `503 Service Unavailable` with the `maintenance-mode` error code.
+- Cron schedules, Test Triggers and webhooks do not fire.
+- Queued executions stay queued. They start when the mode returns to `none`, and the time spent
+  in maintenance does not count toward their queue timeout.
+- Running executions finish normally. They keep sending status, logs, artifacts and results, and
+  you can still pause, resume, cancel or abort them.
+- Everything else, including editing Workflows and managing users, keeps working.
+
+### Read-only
+
+Read-only is drain, plus the Control Plane writes nothing:
+
+- The dashboard, the CLI and the API serve every read.
+- Every change is refused with `503 Service Unavailable` and the `maintenance-mode` error code.
+  This includes creating or editing Workflows, Templates, Environments, Runners, credentials,
+  members and API tokens.
+- Users who already exist can sign in. A user signing in for the first time is refused until the
+  maintenance ends, because creating the user would be a write.
+- A few reads that would write as a side effect are refused too: reading a Runner's secret key
+  (it records an audit event), listing the repositories of a Git connection, and the GitHub and
+  MCP OAuth callbacks.
+- Bookkeeping writes are skipped: the last activity of users and API tokens, the access time of
+  Runners and credentials, and execution events.
+- The Control Plane stops timing out stalled executions, and its cron scheduler gives up its
+  leader lease. It takes the lease again when read-only ends.
+
+:::warning
+In read-only the Control Plane also refuses the status, log and artifact reports of executions
+that are still running. Put the Control Plane in `drain` first, wait for running executions to
+finish, and only then switch to `read-only`.
+:::
+
+### Runner modes
+
+A mode set on one Runner applies to that Runner only:
+
+- In `drain` or `read-only`, the Control Plane hands the Runner no new executions, and the
+  Runner fires no cron schedules, triggers or webhooks of its own. Executions that any other
+  Runner can take start there instead. Executions that only this Runner can take, because
+  their target names it by ID, stay queued and do not expire while it is in maintenance.
+- In `read-only`, the Runner also stops writing to the Control Plane: GitOps sync from
+  Kubernetes, the cluster resource inventory and webhook delivery results. The Control Plane
+  itself treats a read-only Runner like a drained one.
+
+A Runner's effective mode is the stricter of the Control Plane mode and its own. A Control Plane
+in `read-only` makes every Runner `read-only`, whatever is set on the Runner.
+
+## Set the Control Plane mode
+
+The Control Plane mode is the stricter of two settings:
+
+- the **floor**, set with Helm when the Control Plane starts; and
+- the **override**, set at runtime with the CLI.
+
+The CLI can raise the mode above the floor and bring it back down to the floor, but never below
+it.
+
+### With the CLI
+
+Setting the Control Plane mode needs a **super admin**: a user whose `super_admin` flag is set
+in the Control Plane database. Organization owners and admins cannot set it.
+
+Log the CLI in to the Control Plane as that user, then set the mode:
+
+```bash
+testkube set maintenance-mode drain
+```
+
+The command asks for confirmation; add `--yes` to skip it. Use `none`, `drain` or `read-only`.
+
+To see the current state:
+
+```bash
+testkube get maintenance-mode
+```
+
+```text
+Control Plane:   drain
+  Started with:  none
+  Set by CLI:    drain
+  Last change:   02 Dec 26 10:15 +0000 by admin@example.com
+Runners:         none in maintenance
+```
+
+Any signed-in user can read the mode. Add `-o json` or `-o yaml` for structured output.
+
+If the Control Plane was started with a higher floor than the mode you set, the command warns
+that the Control Plane stays in the floor mode.
+
+### With Helm
+
+Set `global.maintenanceMode` in the values of the `testkube-enterprise` chart:
+
+```yaml title="values.yaml"
+global:
+  maintenanceMode: read-only
+```
+
+The chart passes it as `MAINTENANCE_MODE` to the API, the Worker Service and the Git provider
+onboarding worker, which all create executions. Empty means `none`.
+
+The floor holds from the first request after the Control Plane starts, so use it to start a
+Control Plane whose database is not yet ready to accept writes, such as a replica.
+
+## Set a Runner's mode
+
+Organization admins set a Runner's mode with `testkube update runner`:
+
+```bash
+testkube update runner my-runner --maintenance-mode drain
+```
+
+Set it back to `none` to bring the Runner back:
+
+```bash
+testkube update runner my-runner --maintenance-mode none
+```
+
+`testkube get runner` shows a `Maintenance` column, and `testkube get maintenance-mode` lists
+every Runner whose mode is not `none`.
+
+## How fast a change takes effect
+
+- **Control Plane:** each replica of the API reads the modes from the database at most every 2
+  seconds, so all replicas follow a change within a few seconds.
+- **Runners:** a Runner asks the Control Plane for its modes every 15 seconds. Change the
+  interval with `MAINTENANCE_POLL_INTERVAL` on the Runner:
+
+  ```yaml title="values.yaml"
+  testkube-api:
+    extraEnvVars:
+      - name: MAINTENANCE_POLL_INTERVAL
+        value: "5s"
+  ```
+
+  The Control Plane enforces the modes on its side straight away, so a Runner that has not
+  polled yet is still handed no new executions.
+
+If a Runner cannot reach the Control Plane, it keeps the last mode it read.
+
+## Move a Control Plane with almost no downtime
+
+Maintenance modes are designed for moving a Control Plane to a new cluster or account while its
+users keep reading results. A typical sequence:
+
+1. **Replicate the data.** Set up one-way replication of PostgreSQL and the object storage
+   bucket from the old Control Plane to the new one. Exclude the `maintenance_modes` table from
+   the replication (with PostgreSQL logical replication, leave it out of the publication), so
+   each Control Plane keeps its own mode.
+2. **Start the new Control Plane read-only.** Install it with
+   `global.maintenanceMode: read-only`. Its users and dashboards work against the replicated
+   data, nothing is written to the replica, and it neither runs executions nor fires cron
+   schedules. Check the dashboards, results and artifacts.
+3. **Drain the old Control Plane.** Run `testkube set maintenance-mode drain` against it. New
+   executions, cron schedules, triggers and webhooks stop, and running executions finish and
+   report. Queued executions stay queued.
+4. **Wait for running executions to finish**, then let the replication catch up.
+5. **Switch.** Point DNS, or the Runners and Agents, at the new Control Plane. The queued
+   executions are in the replicated database and wait there. Runners pick up the new Control
+   Plane's mode on their next poll.
+6. **Open the new Control Plane.** Stop the replication, remove `global.maintenanceMode` from
+   its values and upgrade the release. Make sure the CLI override is `none` too
+   (`testkube get maintenance-mode`). Queued executions start, and cron schedules and triggers
+   resume.
+
+Keep the old Control Plane in `drain` or `read-only` until you have retired it.
+
+## Limits
+
+- **Background jobs on a replica.** Read-only does not stop every background job: data
+  retention, usage reporting and token cleanup still run. On a Control Plane whose database is a
+  writable replica, stop these jobs or exclude what they write from the replication.
+- **MongoDB.** A Control Plane on MongoDB cannot store the CLI override, so
+  `testkube set maintenance-mode` fails there. Use the Helm floor instead.
+- **Queue timeouts across restarts.** A Control Plane replica keeps the time it spent in
+  maintenance in memory. After a restart, a queued execution's time in the queue is measured from
+  when it was queued again, maintenance included.
+- **Runner targets.** A Runner in maintenance holds the queued executions that name it by ID.
+  Executions that select Runners by name or by labels can still expire while their only matching
+  Runner is in maintenance.

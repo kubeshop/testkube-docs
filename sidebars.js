@@ -795,6 +795,11 @@ const sidebars = {
               label: "Credential Management",
               id: "articles/credential-management",
             },
+            {
+              type: "doc",
+              label: "Maintenance Modes",
+              id: "articles/maintenance-modes",
+            },
           ],
         },
         {
