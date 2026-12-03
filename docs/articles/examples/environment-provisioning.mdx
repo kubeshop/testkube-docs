@@ -21,6 +21,9 @@ The examples in this section provision an environment in three ways:
 - [vCluster](environment-provisioning-vcluster) - creates a virtual cluster in a temporary namespace and installs a
   Helm chart into it.
 
+The [mocked services](environment-provisioning-mocks) example builds on the Helm example and replaces a service
+that the application calls with a mock created from its OpenAPI file.
+
 All of them follow the pattern described below.
 
 ## Namespace or Virtual Cluster
@@ -109,6 +112,91 @@ spec:
           curl -sS --fail-with-body "{{ config.url }}/version"
 ```
 
+## Wrapping a Test with a Workflow Template
+
+Instead of a composite Workflow, a [Test Workflow Template](/articles/test-workflow-templates) can carry the
+provisioning and the teardown. A test Workflow that uses the template at the top level runs the steps of the template
+first, its own steps after them, and the `after` steps of the template at the end, all in one execution.
+
+```yaml title="Template"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflowTemplate
+metadata:
+  name: env-helm-template
+spec:
+  pod:
+    serviceAccountName: env-provisioner
+  steps:
+    - name: Create namespace
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          cat <<EOF | kubectl create -f -
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-{{ execution.id }}
+            labels:
+              testkube.io/ephemeral-environment: "true"
+          EOF
+    - name: Install chart
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          helm upgrade --install podinfo oci://ghcr.io/stefanprodan/charts/podinfo \
+            --namespace "env-{{ execution.id }}" --wait --timeout 3m
+          kubectl rollout status deployment/podinfo \
+            --namespace "env-{{ execution.id }}" --timeout 3m
+    - name: Publish environment URL
+      id: env
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          echo -n "http://podinfo.env-{{ execution.id }}.svc.cluster.local:9898" > /testkube/outputs/url
+  after:
+    - name: Uninstall chart and delete namespace
+      condition: always
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          helm uninstall podinfo --namespace "env-{{ execution.id }}" --ignore-not-found --wait
+          kubectl delete namespace "env-{{ execution.id }}" --ignore-not-found --wait=false
+```
+
+```yaml title="Test Workflow that uses the template"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-template-smoke-test
+spec:
+  use:
+    - name: env-helm-template
+  steps:
+    - name: Call the application
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          curl -sS --fail-with-body "{{ step.env.outputs.url }}/healthz"
+          curl -sS --fail-with-body "{{ step.env.outputs.url }}/version"
+```
+
+- The namespace is named after the execution of the test Workflow, `env-{{ execution.id }}`, so the template needs no
+  configuration parameter. It carries the same label as in the examples, so the cleanup Workflow also removes it after an
+  aborted execution.
+- The `Publish environment URL` step has the `id` `env`. Later steps of the same execution read its output value with
+  `step.env.outputs.url`. See [Sharing Data Between Steps](/articles/test-workflows-step-sharing).
+- `after` runs the teardown after the test steps, and `condition: always` runs it when a test fails as well.
+
+This ties the test Workflow to the environment:
+
+- Every execution provisions its own environment, so tests cannot share one.
+- The test steps run in the same pod as the provisioning, with the ServiceAccount of the template instead of the
+  default one described in [Permissions](#permissions).
+- The test Workflow refers to the `id` of a step in the template.
+
+Use the composite Workflow when tests should stay independent of how the environment is provisioned, and the template
+when every test should get its own environment.
+
 ## Where the Tests Run
 
 The test Workflows run in the namespace of the Runner and reach the application through its in-cluster DNS name,
@@ -141,24 +229,25 @@ The provisioning and teardown Workflows of the examples also measure the environ
 [Influx Line Protocol](/articles/custom-metrics-in-insights) and uploads it as an artifact, which makes the values
 available as custom metrics in [Insights](/articles/test-insights).
 
-| Metric                                        | Written by   | Meaning                                                                    |
-| --------------------------------------------- | ------------ | -------------------------------------------------------------------------- |
-| `environment_provisioning_total_seconds`      | Provisioning | Time from the start of the provisioning until the application is ready     |
-| `environment_provisioning_install_seconds`    | Provisioning | Time for the Helm installation, or until ArgoCD reports `Synced`           |
-| `environment_provisioning_ready_wait_seconds` | Provisioning | Time from the end of the installation until every Pod is available         |
-| `environment_provisioning_cluster_seconds`    | Provisioning | Time to create the virtual cluster (vCluster only)                         |
-| `environment_provisioning_pods`               | Provisioning | Number of Pods in the temporary namespace                                  |
-| `environment_provisioning_resources`          | Provisioning | Number of resources the Application manages (ArgoCD only)                  |
-| `environment_health_container_restarts`       | Teardown     | Container restarts in the environment, counted before it is removed        |
-| `environment_health_warning_events`           | Teardown     | Kubernetes `Warning` events in the namespace, counted before it is removed |
-| `environment_health_lifetime_seconds`         | Teardown     | Age of the temporary namespace when it is removed                          |
+| Metric                                        | Written by   | Meaning                                                                                |
+| --------------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
+| `environment_provisioning_total_seconds`      | Provisioning | Time from the start of the provisioning until the application is ready                 |
+| `environment_provisioning_install_seconds`    | Provisioning | Time for the Helm installation, or until ArgoCD reports `Synced`                       |
+| `environment_provisioning_ready_wait_seconds` | Provisioning | Time from the end of the installation until every Pod is available                     |
+| `environment_provisioning_cluster_seconds`    | Provisioning | Time to create the virtual cluster (vCluster only)                                     |
+| `environment_provisioning_mock_seconds`       | Provisioning | Time from the start of the provisioning until the mock is ready (mocked services only) |
+| `environment_provisioning_pods`               | Provisioning | Number of Pods in the temporary namespace                                              |
+| `environment_provisioning_resources`          | Provisioning | Number of resources the Application manages (ArgoCD only)                              |
+| `environment_health_container_restarts`       | Teardown     | Container restarts in the environment, counted before it is removed                    |
+| `environment_health_warning_events`           | Teardown     | Kubernetes `Warning` events in the namespace, counted before it is removed             |
+| `environment_health_lifetime_seconds`         | Teardown     | Age of the temporary namespace when it is removed                                      |
 
 The two health metrics show how the application behaved while it was tested. A restart or a `Warning` event, such as
 a failed probe or an out-of-memory kill, points at a problem even when every test passed.
 
-Every record carries a `provisioner` tag (`helm`, `argocd` or `vcluster`) and an `app` tag, so a report in Insights
-can segment a metric by them, for example to compare how long the three ways of provisioning take. The name of the
-namespace is not a tag on purpose: it is unique for every execution and would create a new series each time.
+Every record carries a `provisioner` tag (`helm`, `argocd`, `vcluster` or `helm-prism`) and an `app` tag, so a report
+in Insights can segment a metric by them, for example to compare how long the three ways of provisioning take. The name
+of the namespace is not a tag on purpose: it is unique for every execution and would create a new series each time.
 
 The board below charts these metrics for the three examples, each report segmented by the `provisioner` tag. See
 [Test Insights](/articles/test-insights) for how to build a board.

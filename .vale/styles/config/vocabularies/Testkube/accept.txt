@@ -2,7 +2,6 @@ Testkube
 TestWorkflow[s]?
 TestTrigger[s]?
 TestSuite[s]?
-ConfigMap[s]?
 CronJob[s]?
 [Dd]aemonSet[s]?
 [Ss]tatefulSet[s]?
@@ -31,7 +30,7 @@ OTEL
 Datadog
 [Ww]ebhook[s]?
 [Nn]amespace[s]?
-[Cc]onfigmap[s]?
+(?i)configmaps?
 [Cc]ronjob[s]?
 Istio
 Tekton
@@ -225,3 +224,4 @@ URN[s]?
 kagent
 podinfo
 (?i)vcluster
+(?i)teardowns?
