@@ -120,12 +120,14 @@ entry is `namespace`, `namespace=<environment-id>` or `*` for every namespace, s
 
 ## Syncing Namespaces into Other Environments
 
-A namespace without an Environment ID syncs into the Environment of the runner, the one it registered with. To sync a namespace
-into another Environment, map it to that Environment's ID:
+A namespace without an Environment ID syncs into the runner's Environment. For a runner with access to one Environment, that's
+its only Environment. For a runner with access to several, it's the Environment of `runner.envId` in the chart values. To sync a
+namespace into another Environment, map it to that Environment's ID:
 
 ```yaml
 runner:
   enabled: false
+  envId: <runner-environment-id>
 gitops:
   enabled: true
   namespaces:
@@ -142,7 +144,10 @@ gitops:
   with several Environments (see [Requirements](#requirements)).
 - **Use the Environment ID, not its name or slug.** The ID is part of the Dashboard URL of the Environment:
   `/organization/<organization-id>/environment/<environment-id>/`.
-- **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same.
+- **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same. For a runner with
+  access to several Environments, set `runner.envId` to one of them: without it, the namespaces without an Environment ID have no
+  Environment and the Control Plane refuses their resources, and with an Environment the runner has no access to, it refuses them
+  too.
 - **`watchAllNamespaces` keeps the map.** With both values set, the namespaces of the map sync into their Environments, and every
   other namespace syncs into the runner's Environment.
 - **A runner with several Environments only syncs.** A runner with access to more than one Environment can't run executions yet,
