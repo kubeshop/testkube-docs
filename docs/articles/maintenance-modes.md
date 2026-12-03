@@ -151,7 +151,7 @@ Set it back to `none` to bring the Runner back:
 testkube update runner my-runner --maintenance-mode none
 ```
 
-`testkube get runner` shows a `Maintenance` column, and `testkube get maintenance-mode` lists
+`testkube get runner` shows a `MAINTENANCE` column, and `testkube get maintenance-mode` lists
 every Runner whose mode is not `none`.
 
 ## How fast a change takes effect
