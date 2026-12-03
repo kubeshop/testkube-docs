@@ -243,6 +243,50 @@ also drops their links to it.
 To move a resource to a namespace of **another** runner, use the `testkube.io/gitops-owner` annotation as described in
 [Transferring Ownership to Another Runner](/articles/control-plane-resources#transferring-ownership-to-another-runner).
 
+## Moving from One Runner per Namespace to One Runner
+
+If you run one runner with the GitOps capability in each namespace, you can replace them with one runner that watches all those
+namespaces. Keep one of the old runners and widen it to every namespace, rather than installing a new one: the resources stay in
+the Control Plane while you switch, and the kept runner takes over the resources of the other namespaces as it syncs them.
+
+:::warning
+With `gitops.installCRD` on, the default, the `testkube-runner` chart installs the Testkube CRDs as part of its release. Uninstalling
+that release deletes the CRDs, and Kubernetes then deletes every Testkube custom resource in the cluster with them, in every
+namespace. A runner that still watches those namespaces then deletes the resources from the Control Plane too. Never uninstall the
+release that installed the CRDs. Find it with:
+
+```bash
+kubectl get crd testworkflows.testworkflows.testkube.io \
+  -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name} {.metadata.annotations.meta\.helm\.sh/release-namespace}{"\n"}'
+```
+
+An empty result means the CRDs weren't installed by a runner release.
+:::
+
+1. **Check for same-name resources.** Runners that sync into one Environment already need unique names. If the kept runner maps
+   namespaces into one Environment that synced into different Environments before, check those too: it syncs only one resource of
+   each kind and name per Environment (see
+   [Resources with the Same Name in Several Namespaces](#resources-with-the-same-name-in-several-namespaces)).
+2. **Widen the kept runner.** Keep the runner whose release installed the CRDs, or any of them if none did. Upgrade its release
+   with `gitops.namespaces` listing the namespaces of all the old runners, mapped to the Environments they sync into (see
+   [Choosing the Namespaces](#choosing-the-namespaces)). Keep its other values, such as `gitops.installCRD`, as they are. When the
+   old runners sync into more than one Environment, give the kept runner access to each of them first; it then only syncs, so run
+   the workflows on other runners (see [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+3. **Move the ownership** of the other namespaces' resources, depending on
+   [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership):
+   - **Off** (the default): there's nothing to do. The kept runner becomes the owner of each resource when it syncs it.
+   - **On**: the Control Plane keeps each resource with its old runner and refuses the kept runner's sync with an ownership
+     conflict. Set the `testkube.io/gitops-owner` annotation of each resource in Git to the ID of the kept runner (see
+     [Transferring Ownership to Another Runner](/articles/control-plane-resources#transferring-ownership-to-another-runner)).
+     The kept runner takes the resource over on its next sync, and the Control Plane refuses the old runner's syncs of it from
+     then on.
+4. **Uninstall the other runners.** With GitOps Resource Ownership off, do it right after step 2, so the old runners and the kept
+   one don't take the resources from each other on every sync. Their releases don't hold the CRDs (Helm refuses to install them a
+   second time), so uninstalling them leaves the custom resources in the cluster and the resources in the Control Plane as they
+   are. Then remove the old runners from the Control Plane, since uninstalling doesn't deregister them (see
+   [Multi-Agent Runner Helm Chart](/articles/multi-agent-runner-helm-chart)). Removing a runner doesn't delete the resources it
+   synced.
+
 ## Running Workflows in Their Namespace
 
 When you set `gitops.namespaces` or `gitops.watchAllNamespaces`, the chart also makes the runner run a synced TestWorkflow in the
