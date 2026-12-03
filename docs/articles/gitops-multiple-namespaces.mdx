@@ -78,6 +78,8 @@ Or a map from namespace to Environment ID, described in
 [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments):
 
 ```yaml
+runner:
+  enabled: false
 gitops:
   enabled: true
   namespaces:
@@ -122,6 +124,8 @@ A namespace without an Environment ID syncs into the Environment of the runner, 
 into another Environment, map it to that Environment's ID:
 
 ```yaml
+runner:
+  enabled: false
 gitops:
   enabled: true
   namespaces:
@@ -141,8 +145,11 @@ gitops:
 - **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same.
 - **`watchAllNamespaces` keeps the map.** With both values set, the namespaces of the map sync into their Environments, and every
   other namespace syncs into the runner's Environment.
-- **A runner with several Environments only syncs.** A runner with access to more than one Environment can't run executions yet.
-  Run the workflows of each Environment on another runner of that Environment, and see
+- **A runner with several Environments only syncs.** A runner with access to more than one Environment can't run executions yet,
+  so set `runner.enabled: false`, as in the examples above. `gitops.enabled` alone doesn't turn executions off: `runner.enabled`
+  is `true` by default, so the runner still starts its execution component, the Control Plane refuses it, and the runner logs a
+  warning for every attempt. With `runner.enabled: false` the runner only syncs and sends health checks of its own, so it doesn't
+  look offline while no resource changes. Run the workflows of each Environment on another runner of that Environment, and see
   [Running Workflows in Their Namespace](#running-workflows-in-their-namespace).
 
 ## Start-up Checks
@@ -164,6 +171,8 @@ With `gitops.controlPlaneResources.enabled` set (see
 servers, LLM providers, Skills and AI Agents from every namespace it watches, each into the Environment of its namespace:
 
 ```yaml
+runner:
+  enabled: false
 gitops:
   enabled: true
   namespaces:
@@ -276,8 +285,9 @@ An empty result means the CRDs weren't installed by a runner release.
 2. **Widen the kept runner.** Keep the runner whose release installed the CRDs, or any of them if none did. Upgrade its release
    with `gitops.namespaces` listing the namespaces of all the old runners, mapped to the Environments they sync into (see
    [Choosing the Namespaces](#choosing-the-namespaces)). Keep its other values, such as `gitops.installCRD`, as they are. When the
-   old runners sync into more than one Environment, give the kept runner access to each of them first; it then only syncs, so run
-   the workflows on other runners (see [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+   old runners sync into more than one Environment, give the kept runner access to each of them first and set
+   `runner.enabled: false`; it then only syncs, so run the workflows on other runners (see
+   [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
 3. **Move the ownership** of the other namespaces' resources, depending on
    [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership):
    - **Off** (the default): there's nothing to do. The kept runner becomes the owner of each resource when it syncs it.
