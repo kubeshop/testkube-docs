@@ -68,7 +68,7 @@ Below is an example workflow for executing the Playwright project using an offic
 
 <SimplePlaywrightFromTemplate />
 
-## Check a remote Chromium endpoint
+## Check a remote Chromium endpoint from a template
 
 If your Chromium browser runs outside the Testkube runner, use a small Node.js image to check the
 browser's CDP endpoint. This [hosted Chrome connection guide](https://cloudbrowser.tv/docs/connections)
@@ -78,14 +78,15 @@ Create a Kubernetes Secret named `remote-browser` with a key named `cdp-url` in 
 where the Test Workflow runs. Use a dedicated test browser and keep the endpoint URL out of Workflow
 YAML and logs. The runner needs network access to the endpoint and to the `npm` registry.
 
-The check opens an isolated context, loads an inline page, verifies its title, and closes the
-context. The check disconnects from Chromium. Later steps can reuse the endpoint while the browser is running.
+Package the check in a `TestWorkflowTemplate` so multiple workflows can reuse it. The check opens
+an isolated context, loads an inline page, verifies its title, and closes the context. The check
+disconnects from Chromium. Later steps can reuse the endpoint while the browser is running.
 
-```yaml title="Remote Chromium smoke check"
+```yaml title="Remote Chromium smoke check template"
 apiVersion: testworkflows.testkube.io/v1
-kind: TestWorkflow
+kind: TestWorkflowTemplate
 metadata:
-  name: playwright-remote-cdp-smoke
+  name: remote-chromium-smoke
   namespace: testkube
   labels:
     docs: example
@@ -140,4 +141,18 @@ spec:
               secretKeyRef:
                 name: remote-browser
                 key: cdp-url
+```
+
+Reference the template from any Test Workflow. Templates and workflows must be in the same namespace.
+
+```yaml title="Use the remote Chromium template"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: playwright-remote-cdp-smoke
+  namespace: testkube
+spec:
+  steps:
+    - template:
+        name: remote-chromium-smoke
 ```
