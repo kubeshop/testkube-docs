@@ -57,7 +57,9 @@ flowchart LR
   doesn't, the runner syncs only its own namespace into its own Environment, and refuses to start with any other setting (see
   [Start-up Checks](#start-up-checks)).
 - **Access to every Environment you sync into.** A namespace can only sync into an Environment the runner has access to (see
-  [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+  [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)). Syncing into an Environment other
+  than the runner's own needs a Control Plane and a runner version that support runners with several Environments; an earlier
+  Control Plane refuses such a runner when it connects, so it doesn't start.
 
 ## Choosing the Namespaces
 
@@ -127,9 +129,13 @@ gitops:
     team-b: <team-b-environment-id>
 ```
 
-- **The runner needs access to the Environment.** Create the runner with access to each Environment it syncs into, for example
-  with `testkube create runner <name> --env <runner-environment> --env <team-b-environment>`
-  (see [`testkube create runner`](/cli/testkube-create-runner)).
+- **The runner needs access to the Environment.** Create the runner with the GitOps capability only and with access to each
+  Environment it syncs into, for example with
+  `testkube create runner <name> --gitops --env <runner-environment> --env <team-b-environment>` (see
+  [`testkube create runner`](/cli/testkube-create-runner)). Without a capability flag the command creates a runner that runs
+  executions, and a runner with several Environments can't run executions yet (see below). The runner is listed in each of its
+  Environments as soon as you create it, but it can only connect with a Control Plane and a runner version that support runners
+  with several Environments (see [Requirements](#requirements)).
 - **Use the Environment ID, not its name or slug.** The ID is part of the Dashboard URL of the Environment:
   `/organization/<organization-id>/environment/<environment-id>/`.
 - **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same.
