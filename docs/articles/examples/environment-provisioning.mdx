@@ -112,6 +112,91 @@ spec:
           curl -sS --fail-with-body "{{ config.url }}/version"
 ```
 
+## Wrapping a Test with a Workflow Template
+
+Instead of a composite Workflow, a [Test Workflow Template](/articles/test-workflow-templates) can carry the
+provisioning and the teardown. A test Workflow that uses the template at the top level runs the steps of the template
+first, its own steps after them, and the `after` steps of the template at the end, all in one execution.
+
+```yaml title="Template"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflowTemplate
+metadata:
+  name: env-helm-template
+spec:
+  pod:
+    serviceAccountName: env-provisioner
+  steps:
+    - name: Create namespace
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          cat <<EOF | kubectl create -f -
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+            name: env-{{ execution.id }}
+            labels:
+              testkube.io/ephemeral-environment: "true"
+          EOF
+    - name: Install chart
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          helm upgrade --install podinfo oci://ghcr.io/stefanprodan/charts/podinfo \
+            --namespace "env-{{ execution.id }}" --wait --timeout 3m
+          kubectl rollout status deployment/podinfo \
+            --namespace "env-{{ execution.id }}" --timeout 3m
+    - name: Publish environment URL
+      id: env
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          echo -n "http://podinfo.env-{{ execution.id }}.svc.cluster.local:9898" > /testkube/outputs/url
+  after:
+    - name: Uninstall chart and delete namespace
+      condition: always
+      run:
+        image: alpine/k8s:1.32.3
+        shell: |
+          helm uninstall podinfo --namespace "env-{{ execution.id }}" --ignore-not-found --wait
+          kubectl delete namespace "env-{{ execution.id }}" --ignore-not-found --wait=false
+```
+
+```yaml title="Test Workflow that uses the template"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-template-smoke-test
+spec:
+  use:
+    - name: env-helm-template
+  steps:
+    - name: Call the application
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          curl -sS --fail-with-body "{{ step.env.outputs.url }}/healthz"
+          curl -sS --fail-with-body "{{ step.env.outputs.url }}/version"
+```
+
+- The namespace is named after the execution of the test Workflow, `env-{{ execution.id }}`, so the template needs no
+  configuration parameter. It carries the same label as in the examples, so the cleanup Workflow also removes it after an
+  aborted execution.
+- The `Publish environment URL` step has the `id` `env`. Later steps of the same execution read its output value with
+  `step.env.outputs.url`. See [Sharing Data Between Steps](/articles/test-workflows-step-sharing).
+- `after` runs the teardown after the test steps, and `condition: always` runs it when a test fails as well.
+
+This ties the test Workflow to the environment:
+
+- Every execution provisions its own environment, so tests cannot share one.
+- The test steps run in the same pod as the provisioning, with the ServiceAccount of the template instead of the
+  default one described in [Permissions](#permissions).
+- The test Workflow refers to the `id` of a step in the template.
+
+Use the composite Workflow when tests should stay independent of how the environment is provisioned, and the template
+when every test should get its own environment.
+
 ## Where the Tests Run
 
 The test Workflows run in the namespace of the Runner and reach the application through its in-cluster DNS name,
