@@ -276,10 +276,33 @@ An empty result means the CRDs weren't installed by a runner release.
    [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership):
    - **Off** (the default): there's nothing to do. The kept runner becomes the owner of each resource when it syncs it.
    - **On**: the Control Plane keeps each resource with its old runner and refuses the kept runner's sync with an ownership
-     conflict. Set the `testkube.io/gitops-owner` annotation of each resource in Git to the ID of the kept runner (see
+     conflict. Move all the resources of the old runners to the kept runner with one call to the Control Plane API, as an
+     organization admin, for example with an [API Token](/articles/api-token-management) that has the admin role:
+
+     ```bash
+     curl -X POST \
+       "https://api.testkube.io/organizations/<organization-id>/runners/<kept-runner-id>/gitops-ownership-transfers" \
+       -H "Authorization: Bearer <api-token>" \
+       -H "Content-Type: application/json" \
+       -d '{"fromRunnerIds": ["<old-runner-id>", "<another-old-runner-id>"]}'
+     ```
+
+     On a self-hosted Control Plane, use the address of its API instead of `api.testkube.io`. The answer counts the resources
+     that moved and lists the Environments it searched, for example `{"transferred": 14, "environmentIds": ["<environment-id>"]}`.
+     What it moves and what it leaves:
+     - It moves every resource the old runners own in the Environments of the kept runner: TestWorkflows, TestWorkflow Templates,
+       TestTriggers, WorkflowTriggers, Webhooks and Webhook Templates, and the Skills, MCP servers, LLM providers and AI Agents.
+       Boards belong to the Organization, so it moves them wherever they are. Each resource keeps its namespace.
+     - A resource in an Environment the kept runner doesn't have access to keeps its owner, so give the kept runner access to
+       those Environments first (step 2).
+     - Give the runners by ID, not by name: a name is refused with the ID to use. You can name runners you already removed.
+     - Repeating the call moves nothing more, so you can run it again if it fails halfway.
+
+     The kept runner takes each resource over on its next sync, and the Control Plane refuses the old runners' syncs of it from
+     then on. To move single resources instead, set the `testkube.io/gitops-owner` annotation of each resource in Git to the ID of
+     the kept runner (see
      [Transferring Ownership to Another Runner](/articles/control-plane-resources#transferring-ownership-to-another-runner)).
-     The kept runner takes the resource over on its next sync, and the Control Plane refuses the old runner's syncs of it from
-     then on.
+
 4. **Uninstall the other runners.** With GitOps Resource Ownership off, do it right after step 2, so the old runners and the kept
    one don't take the resources from each other on every sync. Their releases don't hold the CRDs (Helm refuses to install them a
    second time), so uninstalling them leaves the custom resources in the cluster and the resources in the Control Plane as they
