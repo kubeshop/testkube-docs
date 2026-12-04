@@ -182,23 +182,41 @@ users keep reading results. A typical sequence:
    bucket from the old Control Plane to the new one. Exclude the `maintenance_modes` table from
    the replication (with PostgreSQL logical replication, leave it out of the publication), so
    each Control Plane keeps its own mode.
-2. **Start the new Control Plane read-only.** Install it with
+2. **Use the same credentials master password.** Replication copies the encrypted data, but not
+   the master password that decrypts it: `global.credentials.masterPassword`, which the chart
+   passes as `CREDENTIALS_MASTER_PASSWORD`. The Control Plane uses it to decrypt Secret
+   credentials, to validate Runner secret keys and to sign execution tokens. Give the new
+   Control Plane the same value as the old one, for example by copying its Kubernetes Secret,
+   before you start it. With a different password, the copied credentials cannot be read and the
+   existing Runners cannot connect. See
+   [Master Password for Encryption](/articles/install/advanced-install#master-password-for-encryption).
+3. **Start the new Control Plane read-only.** Install it with
    `global.maintenanceMode: read-only`. Its users and dashboards work against the replicated
-   data, nothing is written to the replica, and it neither runs executions nor fires cron
-   schedules. Check the dashboards, results and artifacts.
-3. **Drain the old Control Plane.** Run `testkube set maintenance-mode drain` against it. New
+   data, users and Runners change nothing, and it neither runs executions nor fires cron
+   schedules. Some background jobs still write (see [Limits](#limits)). Check the dashboards,
+   results and artifacts.
+4. **Drain the old Control Plane.** Run `testkube set maintenance-mode drain` against it. New
    executions, cron schedules, triggers and webhooks stop, and running executions finish and
    report. Queued executions stay queued.
-4. **Wait for running executions to finish**, then let the replication catch up.
-5. **Switch.** Point DNS, or the Runners and Agents, at the new Control Plane. The queued
-   executions are in the replicated database and wait there. Runners pick up the new Control
-   Plane's mode on their next poll.
-6. **Open the new Control Plane.** Stop the replication, remove `global.maintenanceMode` from
-   its values and upgrade the release. Make sure the CLI override is `none` too
+5. **Wait for running executions to finish.**
+6. **Make the old Control Plane read-only.** Run `testkube set maintenance-mode read-only`
+   against it. Drain still accepts changes, such as editing a Workflow or a credential, so a user
+   who reaches the old address during the switch could save a change after the last
+   replication and lose it. In read-only the old Control Plane refuses every change and keeps
+   serving reads.
+7. **Wait for the replication to catch up, then switch.** Point DNS, or the Runners and Agents,
+   at the new Control Plane. The queued executions are in the replicated database and wait
+   there. Runners pick up the new Control Plane's mode on their next poll.
+8. **Stop the old Control Plane.** Once nothing reaches it, scale its deployments down. This
+   stops the background jobs that read-only does not stop, such as data retention, usage
+   reporting and token cleanup, so nothing more is written on the old side.
+9. **Open the new Control Plane.** Let the replication catch up a last time, so it carries what
+   those jobs wrote, then stop it. Remove `global.maintenanceMode` from the new Control Plane's
+   values and upgrade the release. Make sure the CLI override is `none` too
    (`testkube get maintenance-mode`). Queued executions start, and cron schedules and triggers
    resume.
 
-Keep the old Control Plane in `drain` or `read-only` until you have retired it.
+Keep the old Control Plane stopped, or in `read-only`, until you have retired it.
 
 ## Limits
 
