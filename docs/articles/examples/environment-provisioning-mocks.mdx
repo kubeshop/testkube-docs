@@ -15,6 +15,10 @@ described in [Provisioning Test Environments](environment-provisioning). It inst
 [podinfo](https://github.com/stefanprodan/podinfo) and sets the `backend` value of its chart to the address of the
 mock. podinfo sends the requests of its `/api/echo` endpoint to that address and returns the answers.
 
+The mock is part of the environment. The [Microcks example](environment-provisioning-microcks) shows the alternative,
+mocks that run as a service of the composite Workflow, and
+[when to choose which](environment-provisioning-microcks#choosing-between-prism-and-microcks).
+
 To use the example with your own application:
 
 - Replace the OpenAPI file with the OpenAPI file of the service that your application calls.

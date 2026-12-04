@@ -21,8 +21,12 @@ The examples in this section provision an environment in three ways:
 - [vCluster](environment-provisioning-vcluster) - creates a virtual cluster in a temporary namespace and installs a
   Helm chart into it.
 
-The [mocked services](environment-provisioning-mocks) example builds on the Helm example and replaces a service
-that the application calls with a mock created from its OpenAPI file.
+Two more examples build on the Helm example and replace a service that the application calls with a mock created
+from its OpenAPI file:
+
+- [Mocked services with Prism](environment-provisioning-mocks) - deploys the mock into the temporary namespace.
+- [Mocked services with Microcks](environment-provisioning-microcks) - runs the mocks of several services as a
+  service of the composite Workflow, with answers that depend on the request.
 
 All of them follow the pattern described below.
 
