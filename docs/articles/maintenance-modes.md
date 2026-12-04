@@ -20,10 +20,22 @@ You can set a mode on the whole Control Plane, or on one Runner. A Runner obeys 
 the two.
 
 :::info
-Maintenance modes need a Control Plane and Runners on a release that supports them. An older
-Runner ignores the modes, but the Control Plane still hands it no new executions and refuses its
-writes. An older Control Plane answers the CLI commands below with _the Control Plane does not
-support maintenance mode_.
+Maintenance modes need a Control Plane on a release that supports them, and Runners on one too
+for what a Runner does on its own. An older Runner ignores the modes, and the Control Plane
+enforces only its own side:
+
+- In `drain` or `read-only`, set on the Control Plane or on the Runner, it hands the Runner no
+  new executions.
+- In Control Plane `drain` or `read-only`, it refuses the executions that the Runner's own
+  triggers and cron schedules ask for.
+- Only in Control Plane `read-only` does it refuse the Runner's writes. In `drain` it accepts
+  them, because running executions report through them, and it treats a Runner set to
+  `read-only` on its own like a drained one.
+
+So an older Runner keeps delivering its webhooks, and outside Control Plane `read-only` it keeps
+writing its GitOps sync, cluster resource inventory and webhook delivery results. An older
+Control Plane answers the CLI commands below with _the Control Plane does not support
+maintenance mode_.
 :::
 
 ## What each mode does
@@ -73,9 +85,10 @@ A mode set on one Runner applies to that Runner only:
   Runner fires no cron schedules, triggers or webhooks of its own. Executions that any other
   Runner can take start there instead. Executions that only this Runner can take, because
   their target names it by ID, stay queued and do not expire while it is in maintenance.
-- In `read-only`, the Runner also stops writing to the Control Plane: GitOps sync from
-  Kubernetes, the cluster resource inventory and webhook delivery results. The Control Plane
-  itself treats a read-only Runner like a drained one.
+- In `read-only`, an upgraded Runner also stops writing to the Control Plane: GitOps sync from
+  Kubernetes, the cluster resource inventory and webhook delivery results. The Runner does this
+  itself: the Control Plane treats a Runner set to `read-only` like a drained one, and refuses
+  writes only when the whole Control Plane is `read-only`.
 
 A Runner's effective mode is the stricter of the Control Plane mode and its own. A Control Plane
 in `read-only` makes every Runner `read-only`, whatever is set on the Runner.
@@ -135,7 +148,13 @@ The chart passes it as `MAINTENANCE_MODE` to the API, the Worker Service and the
 onboarding worker, which all create executions. Empty means `none`.
 
 The floor holds from the first request after the Control Plane starts, so use it to start a
-Control Plane whose database is not yet ready to accept writes, such as a replica.
+Control Plane that must take no new work and no changes from users and Runners, such as one
+whose database replication is still filling.
+
+The floor does not make the Control Plane safe on a database that rejects writes, such as a
+read-only replica. In `read-only` some background jobs still write (see [Limits](#limits)), and
+their writes fail there. Start the Control Plane on a writable database, and stop those jobs or
+exclude what they write from the replication.
 
 ## Set a Runner's mode
 
