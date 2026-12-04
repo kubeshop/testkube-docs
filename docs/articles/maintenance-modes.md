@@ -108,6 +108,18 @@ it.
 Setting the Control Plane mode needs a **super admin**: a user whose `super_admin` flag is set
 in the Control Plane database. Organization owners and admins cannot set it.
 
+:::tip Make a user a super admin
+No API, CLI command or Helm value sets the flag. Set it in the Control Plane's PostgreSQL
+database, after the user has signed in to Testkube at least once (the first sign-in creates
+their row):
+
+```sql
+UPDATE users SET super_admin = true WHERE primary_email = 'admin@example.com';
+```
+
+Set it back to `false` the same way when the maintenance is over.
+:::
+
 Log the CLI in to the Control Plane as that user, then set the mode:
 
 ```bash
