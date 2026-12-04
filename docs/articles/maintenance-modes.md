@@ -178,7 +178,17 @@ every Runner whose mode is not `none`.
 - **Control Plane:** each replica of the API reads the modes from the database at most every 2
   seconds, so all replicas follow a change within a few seconds.
 - **Runners:** a Runner asks the Control Plane for its modes every 15 seconds. Change the
-  interval with `MAINTENANCE_POLL_INTERVAL` on the Runner:
+  interval with `MAINTENANCE_POLL_INTERVAL` on the Runner. For a Runner installed with the
+  `testkube-runner` chart:
+
+  ```yaml title="values.yaml"
+  pod:
+    extraEnvVars:
+      - name: MAINTENANCE_POLL_INTERVAL
+        value: "5s"
+  ```
+
+  For the full `testkube` chart:
 
   ```yaml title="values.yaml"
   testkube-api:
