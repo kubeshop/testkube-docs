@@ -216,7 +216,7 @@ FROM alpine:3.24.2
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r2</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r2</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.649%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>52nd percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>53rd percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
