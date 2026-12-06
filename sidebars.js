@@ -1482,8 +1482,14 @@ const sidebars = {
             },
             {
               type: "doc",
-              label: "Mocked Services",
+              label: "Mocked Services (Prism)",
               id: "articles/examples/environment-provisioning-mocks",
+              className: "sidebar-commercial-category",
+            },
+            {
+              type: "doc",
+              label: "Mocked Services (Microcks)",
+              id: "articles/examples/environment-provisioning-microcks",
               className: "sidebar-commercial-category",
             },
           ],
