@@ -35,9 +35,9 @@ hide_table_of_contents: true
 </details></td></tr>
 
 <tr><td valign="top">
-<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 9" src="https://img.shields.io/badge/H-9-e25d68"/> <img alt="medium: 2" src="https://img.shields.io/badge/M-2-fbb552"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>libcrypto3</strong> <code>3.5.9-r0</code> (apk)</summary>
+<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 9" src="https://img.shields.io/badge/H-9-e25d68"/> <img alt="medium: 2" src="https://img.shields.io/badge/M-2-fbb552"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>libssl3</strong> <code>3.5.9-r0</code> (apk)</summary>
 
-<small><code>pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=alpine-3.22.7&upstream=openssl</code></small><br/>
+<small><code>pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=alpine-3.22.7&upstream=openssl</code></small><br/>
 <a href="https://scout.docker.com/v/CVE-2026-95691?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.22&vr=%3C3.5.9-r1"><img alt="high : CVE--2026--95691" src="https://img.shields.io/badge/CVE--2026--95691-lightgrey?label=high%20&labelColor=e25d68"/></a> 
 
 <table>
@@ -111,8 +111,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;3.5.10-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.10-r0</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.331%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>28th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.319%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>27th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -244,9 +244,9 @@ hide_table_of_contents: true
 </details></td></tr>
 
 <tr><td valign="top">
-<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 9" src="https://img.shields.io/badge/H-9-e25d68"/> <img alt="medium: 2" src="https://img.shields.io/badge/M-2-fbb552"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>libssl3</strong> <code>3.5.9-r0</code> (apk)</summary>
+<details><summary><img alt="critical: 0" src="https://img.shields.io/badge/C-0-lightgrey"/> <img alt="high: 9" src="https://img.shields.io/badge/H-9-e25d68"/> <img alt="medium: 2" src="https://img.shields.io/badge/M-2-fbb552"/> <img alt="low: 0" src="https://img.shields.io/badge/L-0-lightgrey"/> <img alt="unspecified: 1" src="https://img.shields.io/badge/U-1-lightgrey"/><strong>libcrypto3</strong> <code>3.5.9-r0</code> (apk)</summary>
 
-<small><code>pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=alpine-3.22.7&upstream=openssl</code></small><br/>
+<small><code>pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=alpine-3.22.7&upstream=openssl</code></small><br/>
 <a href="https://scout.docker.com/v/CVE-2026-95691?s=alpine&n=openssl&ns=alpine&t=apk&osn=alpine&osv=3.22&vr=%3C3.5.9-r1"><img alt="high : CVE--2026--95691" src="https://img.shields.io/badge/CVE--2026--95691-lightgrey?label=high%20&labelColor=e25d68"/></a> 
 
 <table>
@@ -320,8 +320,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;3.5.10-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.10-r0</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.331%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>28th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.319%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>27th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -462,7 +462,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r21</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r21</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.726%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>55th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>56th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -501,7 +501,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r21</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r21</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.726%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>55th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>56th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -540,7 +540,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r21</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r21</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.726%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>55th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>56th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
