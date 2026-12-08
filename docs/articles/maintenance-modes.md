@@ -1,5 +1,5 @@
 ---
-description: Put a Testkube Control Plane or a single Runner into drain or read-only maintenance mode with the CLI or Helm, see what each mode stops, and use them to move a Control Plane with almost no downtime.
+description: Put a Testkube Control Plane or a single Runner into cordon or read-only maintenance mode with the CLI or Helm, see what each mode stops, and use them to move a Control Plane with almost no downtime.
 ---
 
 # Maintenance Modes
@@ -13,7 +13,7 @@ There are three modes, from least to most restrictive:
 | Mode        | New executions, cron schedules, triggers and webhooks | Running executions                            | Reads and dashboard | Other changes |
 | ----------- | ----------------------------------------------------- | --------------------------------------------- | ------------------- | ------------- |
 | `none`      | Run                                                   | Run                                           | Work                | Allowed       |
-| `drain`     | Stopped                                               | Finish, and keep reporting logs and artifacts | Work                | Allowed       |
+| `cordon`    | Stopped                                               | Finish, and keep reporting logs and artifacts | Work                | Allowed       |
 | `read-only` | Stopped                                               | Their reports are refused                     | Work                | Refused       |
 
 You can set a mode on the whole Control Plane, or on one Runner. A Runner obeys the stricter of
@@ -24,13 +24,13 @@ Maintenance modes need a Control Plane on a release that supports them, and Runn
 for what a Runner does on its own. An older Runner ignores the modes, and the Control Plane
 enforces only its own side:
 
-- In `drain` or `read-only`, set on the Control Plane or on the Runner, it hands the Runner no
+- In `cordon` or `read-only`, set on the Control Plane or on the Runner, it hands the Runner no
   new executions.
-- In Control Plane `drain` or `read-only`, it refuses the executions that the Runner's own
+- In Control Plane `cordon` or `read-only`, it refuses the executions that the Runner's own
   triggers and cron schedules ask for.
-- Only in Control Plane `read-only` does it refuse the Runner's writes. In `drain` it accepts
+- Only in Control Plane `read-only` does it refuse the Runner's writes. In `cordon` it accepts
   them, because running executions report through them, and it treats a Runner set to
-  `read-only` on its own like a drained one.
+  `read-only` on its own like a cordoned one.
 
 So an older Runner keeps delivering its webhooks, and outside Control Plane `read-only` it keeps
 writing its GitOps sync, cluster resource inventory and webhook delivery results. An older
@@ -40,9 +40,9 @@ maintenance mode_.
 
 ## What each mode does
 
-### Drain
+### Cordon
 
-Drain stops everything that starts new work, and lets the work already in progress finish:
+Cordon stops everything that starts new work, and lets the work already in progress finish:
 
 - No new executions start: running a Workflow from the dashboard, the CLI or the API returns
   `503 Service Unavailable` with the `maintenance-mode` error code.
@@ -55,7 +55,7 @@ Drain stops everything that starts new work, and lets the work already in progre
 
 ### Read-only
 
-Read-only is drain, plus the Control Plane writes nothing:
+Read-only is cordon, plus the Control Plane writes nothing:
 
 - The dashboard, the CLI and the API serve every read.
 - Every change is refused with `503 Service Unavailable` and the `maintenance-mode` error code.
@@ -73,7 +73,7 @@ Read-only is drain, plus the Control Plane writes nothing:
 
 :::warning
 In read-only the Control Plane also refuses the status, log and artifact reports of executions
-that are still running. Put the Control Plane in `drain` first, wait for running executions to
+that are still running. Put the Control Plane in `cordon` first, wait for running executions to
 finish, and only then switch to `read-only`.
 :::
 
@@ -81,13 +81,13 @@ finish, and only then switch to `read-only`.
 
 A mode set on one Runner applies to that Runner only:
 
-- In `drain` or `read-only`, the Control Plane hands the Runner no new executions, and the
+- In `cordon` or `read-only`, the Control Plane hands the Runner no new executions, and the
   Runner fires no cron schedules, triggers or webhooks of its own. Executions that any other
   Runner can take start there instead. Executions that only this Runner can take, because
   their target names it by ID, stay queued and do not expire while it is in maintenance.
 - In `read-only`, an upgraded Runner also stops writing to the Control Plane: GitOps sync from
   Kubernetes, the cluster resource inventory and webhook delivery results. The Runner does this
-  itself: the Control Plane treats a Runner set to `read-only` like a drained one, and refuses
+  itself: the Control Plane treats a Runner set to `read-only` like a cordoned one, and refuses
   writes only when the whole Control Plane is `read-only`.
 
 A Runner's effective mode is the stricter of the Control Plane mode and its own. A Control Plane
@@ -123,10 +123,10 @@ Set it back to `false` the same way when the maintenance is over.
 Log the CLI in to the Control Plane as that user, then set the mode:
 
 ```bash
-testkube set maintenance-mode drain
+testkube set maintenance-mode cordon
 ```
 
-The command asks for confirmation; add `--yes` to skip it. Use `none`, `drain` or `read-only`.
+The command asks for confirmation; add `--yes` to skip it. Use `none`, `cordon` or `read-only`.
 
 To see the current state:
 
@@ -135,9 +135,9 @@ testkube get maintenance-mode
 ```
 
 ```text
-Control Plane:   drain
+Control Plane:   cordon
   Started with:  none
-  Set by CLI:    drain
+  Set by CLI:    cordon
   Last change:   02 Dec 26 10:15 +0000 by admin@example.com
 Runners:         none in maintenance
 ```
@@ -173,7 +173,7 @@ exclude what they write from the replication.
 Organization admins set a Runner's mode with `testkube update runner`:
 
 ```bash
-testkube update runner my-runner --maintenance-mode drain
+testkube update runner my-runner --maintenance-mode cordon
 ```
 
 Set it back to `none` to bring the Runner back:
@@ -236,12 +236,12 @@ users keep reading results. A typical sequence:
    data, users and Runners change nothing, and it neither runs executions nor fires cron
    schedules. Some background jobs still write (see [Limits](#limits)). Check the dashboards,
    results and artifacts.
-4. **Drain the old Control Plane.** Run `testkube set maintenance-mode drain` against it. New
+4. **Cordon the old Control Plane.** Run `testkube set maintenance-mode cordon` against it. New
    executions, cron schedules, triggers and webhooks stop, and running executions finish and
    report. Queued executions stay queued.
 5. **Wait for running executions to finish.**
 6. **Make the old Control Plane read-only.** Run `testkube set maintenance-mode read-only`
-   against it. Drain still accepts changes, such as editing a Workflow or a credential, so a user
+   against it. Cordon still accepts changes, such as editing a Workflow or a credential, so a user
    who reaches the old address during the switch could save a change after the last
    replication and lose it. In read-only the old Control Plane refuses every change and keeps
    serving reads.
