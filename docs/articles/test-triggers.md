@@ -23,10 +23,10 @@ via `kubectl`.
 
 ## Creating Test Triggers
 
-Select the Integrations tab (lightning bolt icon) on the left on the Testkube Dashboard to access the "Triggers"
-panel which shows a list of Triggers in your Environment.
+Open **Kubernetes Triggers** under **Events & Triggers** in the navigation on the left to see the list of Triggers
+in your Environment.
 
-The "Create a new trigger" on the right allows you to create a new
+The **Create Trigger** button on the right allows you to create a new
 trigger as described at [create Test Triggers](/articles/integrations-triggers#creating-a-new-trigger).
 
 ![Triggers](../img/integrations-triggers.png)
