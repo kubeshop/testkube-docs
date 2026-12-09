@@ -93,7 +93,7 @@ in the place where the credential value should be injected.
 :::tip Cloud Provider Access Without Stored Keys
 To access AWS, Google Cloud or Azure, you don't need to store a long-lived access key as a credential.
 The `identity_token()` expression gives each step a short-lived token that the cloud provider exchanges for
-temporary credentials - see [Identity Tokens](/articles/test-workflows-identity-tokens).
+temporary credentials. See [Identity Tokens](/articles/test-workflows-identity-tokens).
 :::
 
 ## Example
