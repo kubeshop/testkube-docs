@@ -1,3 +1,7 @@
+---
+description: Exchange the short-lived `identity_token()` JWT a Workflow step gets from the Control Plane for temporary AWS, Google Cloud or Azure credentials.
+---
+
 # Identity Tokens
 
 ## What Are Identity Tokens?
