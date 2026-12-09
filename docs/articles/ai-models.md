@@ -1,5 +1,5 @@
 ---
-description: Add custom OpenAI, Anthropic or OpenAI-compatible models in the Models tab alongside read-only platform models, set extra headers and query parameters, and pick a model per AI Chat.
+description: Add custom OpenAI, Anthropic or OpenAI-compatible models on the Models page alongside read-only platform models, set extra headers and query parameters, and pick a model per AI Chat.
 ---
 
 # Configuring AI Models
@@ -14,14 +14,14 @@ In the navigation on the left, open **AI & Integrations** → **Models**.
 
 ![AI Models](images/ai-models.png)
 
-This tab shows two categories of models:
+This page shows two categories of models:
 
 - **Platform Models** — Models configured at the platform level (via Helm values or by Testkube for Cloud users). These are read-only and available to all users in the environment.
 - **Custom Models** — Additional models that you add directly from the Dashboard, each with their own connection settings.
 
 ## Platform Models
 
-Platform models are configured by your platform administrator and appear as read-only entries in the Models tab.
+Platform models are configured by your platform administrator and appear as read-only entries on the Models page.
 
 For Cloud Control Plane users, these are managed by Testkube and include the default model used for AI functionality.
 
