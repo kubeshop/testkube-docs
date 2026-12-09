@@ -26,7 +26,7 @@ To access Testkube Status Pages:
 
 1. Log in to your Testkube account.
 2. Go to the dashboard.
-3. Click on "Status Pages" in the left navigation panel.
+3. Click **Status Page** in the navigation on the left.
 
 ### Creating Your First Status Checker Test
 
