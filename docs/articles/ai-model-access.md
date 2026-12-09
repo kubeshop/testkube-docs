@@ -58,7 +58,7 @@ Deleting a model provider removes its models from every list. A Member or AI Age
 
 ## Give models to an AI Agent
 
-1. Open the Environment, then **AI Settings** → **AI Agents**.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**.
 2. Open the AI Agent.
 3. In the **Models** card, choose **Selected models**, pick at least one model, and select **Save**.
 
@@ -70,7 +70,7 @@ The AI Agent's default model should be one of its chosen models. If it isn't, th
 
 ## See who is limited to a model
 
-Open a model from the **Models** tab of **AI Settings**. Its details page lists:
+Open a model from **AI & Integrations** → **Models**. Its details page lists:
 
 - **AI Agents** in this Environment limited to this model.
 - **Members** limited to this model. Only Organization admins and owners see this list.

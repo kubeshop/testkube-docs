@@ -5,12 +5,12 @@ description: Add custom OpenAI, Anthropic or OpenAI-compatible models in the Mod
 # Configuring AI Models
 
 Testkube AI uses Large Language Models (LLMs) to power the [AI Assistant](/articles/ai-assistant-overview) and
-[AI Agents](/articles/ai-agents). The **Models** tab in the AI Agents settings panel allows you to see which
+[AI Agents](/articles/ai-agents). The **Models** page, under **AI & Integrations**, allows you to see which
 models are available and add your own models for use in AI Chats.
 
-## Accessing the Models Tab
+## Accessing Models
 
-Navigate to **Environment Settings** → **AI Agents** and select the **Models** tab.
+In the navigation on the left, open **AI & Integrations** → **Models**.
 
 ![AI Models](images/ai-models.png)
 

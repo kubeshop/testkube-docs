@@ -63,12 +63,12 @@ The usage ring next to the chat input also shows how close the tightest limit is
 
 Limits are set on the thing they limit:
 
-| Level        | Where                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------- |
-| Member       | **Organization Management** → **Members** → the Member → **Token Limit** card           |
-| AI Agent     | The Environment → **AI Settings** → **AI Agents** → the AI Agent → **Token Limit** card |
-| Environment  | The Environment → **AI Settings** → **Usage** → **Token Limit** card                    |
-| Organization | **Organization Management** → **AI & Governance** → **Token Limits**                    |
+| Level        | Where                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Member       | **Organization Management** → **Members** → the Member → **Token Limit** card                 |
+| AI Agent     | The Environment → **AI & Integrations** → **AI Agents** → the AI Agent → **Token Limit** card |
+| Environment  | The Environment → **AI & Integrations** → **Usage** → **Token Limit** card                    |
+| Organization | **Organization Management** → **AI & Governance** → **Token Limits**                          |
 
 On a Token Limit card:
 
