@@ -97,7 +97,7 @@ For the emitting of CDEvents and Kubernetes Events, that corresponding functiona
 
 ## Managing Runners {#managing-agents}
 
-Runners are managed in the Runners tab under the Environment Settings:
+Runners are managed on the **Runners** page under **Environment settings** in the navigation on the left:
 
 ![Multi-runner Management](images/testkube-agents-panel.png)
 
