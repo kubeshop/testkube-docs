@@ -404,6 +404,11 @@ spec:
 
 A transfer happens only when the new runner syncs the resource. A delete can't transfer it: only the owner can delete the resource.
 
+The new runner must have the GitOps capability, because only such a runner syncs. If the annotation names any other runner, or an ID
+that doesn't exist, nothing changes: the current owner keeps the resource. The annotation takes effect only while GitOps Resource
+Ownership is enabled. With the feature off, it is ignored, and any runner with the GitOps capability takes the resource over on its
+next sync.
+
 :::caution
 Boards belong to the Organization. Runners connected to different Environments sync to the same Board when their manifests have the
 same `metadata.name`. Without ownership they overwrite each other, so give each Board a name that is unique in the Organization.

@@ -118,6 +118,12 @@ metadata:
 
 The Runner ID is shown in the Runners list under Environment Settings.
 
+The annotation takes effect only while GitOps Resource Ownership is enabled. With the feature off, the annotation is ignored, and any
+runner with the GitOps capability takes the resource over on its next sync.
+
+The target must be a runner with the GitOps capability that syncs the resource, and the transfer happens when it does. If the
+annotation names any other runner, or an ID that doesn't exist, nothing changes: the current owner keeps the resource.
+
 For the [Control Plane resources](#syncing-control-plane-resources), what ownership locks and how to move a resource to another
 runner step by step are described in [GitOps Ownership](/articles/control-plane-resources#gitops-ownership).
 
