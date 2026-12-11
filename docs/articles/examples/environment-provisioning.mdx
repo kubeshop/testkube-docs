@@ -21,8 +21,12 @@ The examples in this section provision an environment in three ways:
 - [vCluster](environment-provisioning-vcluster) - creates a virtual cluster in a temporary namespace and installs a
   Helm chart into it.
 
-The [mocked services](environment-provisioning-mocks) example builds on the Helm example and replaces a service
-that the application calls with a mock created from its OpenAPI file.
+Two more examples build on the Helm example and replace a service that the application calls with a mock created
+from its OpenAPI file:
+
+- [Mocked services with Prism](environment-provisioning-mocks) - deploys the mock into the temporary namespace.
+- [Mocked services with Microcks](environment-provisioning-microcks) - runs the mocks of several services as a
+  service of the composite Workflow, with answers that depend on the request.
 
 All of them follow the pattern described below.
 
@@ -245,9 +249,10 @@ available as custom metrics in [Insights](/articles/test-insights).
 The two health metrics show how the application behaved while it was tested. A restart or a `Warning` event, such as
 a failed probe or an out-of-memory kill, points at a problem even when every test passed.
 
-Every record carries a `provisioner` tag (`helm`, `argocd`, `vcluster` or `helm-prism`) and an `app` tag, so a report
-in Insights can segment a metric by them, for example to compare how long the three ways of provisioning take. The name
-of the namespace is not a tag on purpose: it is unique for every execution and would create a new series each time.
+Every record carries a `provisioner` tag (`helm`, `argocd`, `vcluster`, `helm-prism` or `helm-microcks`) and an `app`
+tag, so a report in Insights can segment a metric by them, for example to compare how long the three ways of
+provisioning take. The name of the namespace is not a tag on purpose: it is unique for every execution and would create
+a new series each time.
 
 The board below charts these metrics for the three examples, each report segmented by the `provisioner` tag. See
 [Test Insights](/articles/test-insights) for how to build a board.

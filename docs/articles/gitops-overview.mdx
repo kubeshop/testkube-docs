@@ -1,5 +1,5 @@
 ---
-description: How Testkube fits GitOps, covering the Runner GitOps capability that syncs CRDs to the Control Plane (including Boards, AI resources and Skills), resource ownership, pausing sync, Kubernetes Event Triggers and ArgoCD or Flux practices.
+description: How Testkube fits GitOps, covering the Runner GitOps capability that syncs CRDs to the Control Plane (including Boards, AI resources, Skills and Quality Gates), resource ownership, pausing sync, Kubernetes Event Triggers and ArgoCD or Flux practices.
 ---
 
 # GitOps with Testkube
@@ -33,6 +33,8 @@ Although Testkube Resources are stored in the Testkube Control Plane, they can s
 the runner with the GitOps capability introduced with Testkube 2.7.0.
 
 Once deployed, a GitOps-Runner will monitor its namespace for any Testkube Resources and copy those to the connected Environment in the Control-Plane.
+One runner can also watch several namespaces, or the whole cluster, and sync each namespace into an Environment you choose, see
+[Syncing Several Namespaces with One Runner](/articles/gitops-multiple-namespaces).
 Coupled with a GitOps tool like ArgoCD or Flux, this can be used to effectively sync Testkube Resources from any number of Git repositories
 and deployments/namespaces into your Testkube Environment(s).
 
@@ -118,7 +120,7 @@ metadata:
 
 The Runner ID is shown in the Runners list under Environment Settings.
 
-The annotation takes effect only while GitOps Resource Ownership is enabled. With the feature off, the annotation is ignored, and any
+The annotation takes effect only while GitOps Resource Ownership is enabled. With the feature off, the annotation is ignored, and any other
 runner with the GitOps capability takes the resource over on its next sync.
 
 The target must be a runner with the GitOps capability that syncs the resource, and the transfer happens when it does. If the
@@ -188,13 +190,14 @@ need to remove or update it there (via the Dashboard or API) before syncs will b
 A runner with the GitOps capability can also sync the resources that live only in the Control Plane, so they can be managed in Git
 next to your Test Workflows:
 
-| Kind          | API version                     | Control Plane resource                                          |
-| ------------- | ------------------------------- | --------------------------------------------------------------- |
-| `Board`       | `insights.testkube.io/v1alpha1` | [Insights Board](/articles/test-insights)                       |
-| `MCPServer`   | `ai.testkube.io/v1alpha1`       | [MCP server for AI Agents](/articles/mcp-servers-for-ai-agents) |
-| `LLMProvider` | `ai.testkube.io/v1alpha1`       | [LLM provider](/articles/ai-configuration)                      |
-| `Skill`       | `ai.testkube.io/v1alpha1`       | A Skill of the Environment's library, which AI Agents share     |
-| `AIAgent`     | `ai.testkube.io/v1alpha1`       | [AI Agent](/articles/ai-agents)                                 |
+| Kind          | API version                         | Control Plane resource                                          |
+| ------------- | ----------------------------------- | --------------------------------------------------------------- |
+| `Board`       | `insights.testkube.io/v1alpha1`     | [Insights Board](/articles/test-insights)                       |
+| `MCPServer`   | `ai.testkube.io/v1alpha1`           | [MCP server for AI Agents](/articles/mcp-servers-for-ai-agents) |
+| `LLMProvider` | `ai.testkube.io/v1alpha1`           | [LLM provider](/articles/ai-configuration)                      |
+| `Skill`       | `ai.testkube.io/v1alpha1`           | A Skill of the Environment's library, which AI Agents share     |
+| `AIAgent`     | `ai.testkube.io/v1alpha1`           | [AI Agent](/articles/ai-agents)                                 |
+| `QualityGate` | `qualitygates.testkube.io/v1alpha1` | [Quality Gate](/articles/control-plane-resources#quality-gates) |
 
 This sync is off by default. Turn it on with the Helm value shown in
 [Enable a Runner with the GitOps capability via Helm](#enable-gitops-agent-via-helm). It grants the runner read access to
@@ -246,8 +249,8 @@ These resources follow the rules above, with these differences:
   the Control Plane does not have yet is retried until it arrives.
 - **A resource in use is deleted last.** Deleting the custom resource of an MCP server or a Skill that AI Agents still use is
   refused by the Control Plane and retried, so it goes through once Git also drops their link to it.
-- **A Skill can be read from a `SKILL.md`.** With `skillFrom.configMapKeyRef`, the runner reads the Skill from a ConfigMap in its
-  namespace and syncs it again when the ConfigMap changes, see [Skills](/articles/control-plane-resources#skills).
+- **A Skill can be read from a `SKILL.md`.** With `skillFrom.configMapKeyRef`, the runner reads the Skill from a ConfigMap in the
+  same namespace and syncs it again when the ConfigMap changes, see [Skills](/articles/control-plane-resources#skills).
 - **Only what the runner synced is deleted.** Deleting the custom resource deletes the Control Plane resource only if a runner owns
   it or synced it last. One that no runner owns and that was changed in the Dashboard since is left as it is.
 
@@ -293,6 +296,9 @@ gitops:
   controlPlaneResources:
     enabled: true
 ```
+
+To sync more namespaces than the runner's own, set `gitops.namespaces` or `gitops.watchAllNamespaces`, as described in
+[Syncing Several Namespaces with One Runner](/articles/gitops-multiple-namespaces).
 
 ## Triggering Testkube Workflows in GitOps
 

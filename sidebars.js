@@ -795,6 +795,11 @@ const sidebars = {
               label: "Credential Management",
               id: "articles/credential-management",
             },
+            {
+              type: "doc",
+              label: "Maintenance Modes",
+              id: "articles/maintenance-modes",
+            },
           ],
         },
         {
@@ -1073,6 +1078,11 @@ const sidebars = {
               type: "doc",
               label: "GitOps with Testkube",
               id: "articles/gitops-overview",
+            },
+            {
+              type: "doc",
+              label: "Syncing Several Namespaces",
+              id: "articles/gitops-multiple-namespaces",
             },
             {
               type: "doc",
@@ -1482,8 +1492,14 @@ const sidebars = {
             },
             {
               type: "doc",
-              label: "Mocked Services",
+              label: "Mocked Services (Prism)",
               id: "articles/examples/environment-provisioning-mocks",
+              className: "sidebar-commercial-category",
+            },
+            {
+              type: "doc",
+              label: "Mocked Services (Microcks)",
+              id: "articles/examples/environment-provisioning-microcks",
               className: "sidebar-commercial-category",
             },
           ],
