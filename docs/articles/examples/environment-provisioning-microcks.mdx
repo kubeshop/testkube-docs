@@ -1,0 +1,401 @@
+---
+description: Example Test Workflows that run Microcks as a Workflow service to mock two services from their OpenAPI files, with answers that depend on the request, install the application against the mocks in a temporary namespace, test it and remove the namespace again.
+---
+
+import RequiresCommercialWorkflows from "../_commercial-workflows-note.mdx";
+
+# Provisioning an Environment with Services Mocked by Microcks
+
+This example replaces the services that the application under test calls with mocks, like
+[Provisioning an Environment with Mocked Services](environment-provisioning-mocks). It uses
+[Microcks](https://microcks.io) instead of Prism, and shows what Microcks adds:
+
+- One Microcks instance mocks several services, each from its own OpenAPI file.
+- A mock selects its answer by the content of the request, so the tests can cover more than one case.
+- Microcks counts the requests to each mock, so the Workflow can check that the application called them.
+
+The mocks are not part of the environment. Microcks runs as a [service](/articles/test-workflows-services) of the
+composite Workflow, so Testkube starts it before the first step and removes it when the execution ends.
+
+The example builds on [Provisioning an Environment with Helm](environment-provisioning-helm) and follows the pattern
+described in [Provisioning Test Environments](environment-provisioning). It installs
+[podinfo](https://github.com/stefanprodan/podinfo) and sets the `backends` value of its chart to the addresses of two
+mocked services, `Pricing` and `Inventory`. podinfo sends each request of its `/api/echo` endpoint to both addresses
+and returns both answers.
+
+To use the example with your own application:
+
+- Replace the OpenAPI files with the OpenAPI files of the services that your application calls, and give their
+  responses [named examples](#the-openapi-files).
+- Replace the `backends` values with the settings that tell your application the addresses of those services.
+- In the test Workflow, replace the requests and the expected values with requests that your application passes on
+  to the services and values that only the mocks return.
+- Replace the chart, its values and the published URL, as in the Helm example.
+
+See [Choosing between Prism and Microcks](#choosing-between-prism-and-microcks) for when the Prism example fits
+better.
+
+<RequiresCommercialWorkflows />
+
+## Prerequisites
+
+This example reuses the following resources, so create them first:
+
+- The `env-provisioner` ServiceAccount from the [Helm example](environment-provisioning-helm#prerequisites).
+- The [teardown Workflow](environment-provisioning-helm#the-teardown-workflow) `env-helm-teardown` and the
+  [cleanup Workflow](environment-provisioning-helm#the-cleanup-workflow) `env-helm-cleanup` of the Helm example.
+- The [test Workflow](environment-provisioning#the-test-workflow) `env-smoke-test`.
+
+## The Provisioning Workflow
+
+```yaml title="Provisioning Workflow"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-microcks-provision
+spec:
+  config:
+    namespace:
+      type: string
+    pricingUrl:
+      type: string
+    inventoryUrl:
+      type: string
+  pod:
+    serviceAccountName: env-provisioner
+  container:
+    image: alpine/k8s:1.32.3
+  steps:
+    - name: Create namespace
+      shell: |
+        date +%s > /data/started
+        cat <<EOF | kubectl create -f -
+        apiVersion: v1
+        kind: Namespace
+        metadata:
+          name: {{ config.namespace }}
+          labels:
+            testkube.io/ephemeral-environment: "true"
+        EOF
+    - name: Install chart
+      shell: |
+        helm upgrade --install podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version 6.17.0 \
+          --namespace "{{ config.namespace }}" \
+          --set "backends[0]={{ config.pricingUrl }}" \
+          --set "backends[1]={{ config.inventoryUrl }}" \
+          --wait --timeout 3m
+        date +%s > /data/installed
+        kubectl rollout status deployment/podinfo \
+          --namespace "{{ config.namespace }}" --timeout 3m
+        date +%s > /data/ready
+    - name: Publish environment URL
+      shell: |
+        echo -n "http://podinfo.{{ config.namespace }}.svc.cluster.local:9898" > /testkube/outputs/url
+    - name: Export provisioning metrics
+      shell: |
+        started=$(cat /data/started); installed=$(cat /data/installed); ready=$(cat /data/ready)
+        pods=$(kubectl get pods --namespace "{{ config.namespace }}" -o json | jq '.items | length')
+        mkdir -p /data/artifacts
+        cat > /data/artifacts/provisioning.lp <<EOF
+        environment_provisioning,provisioner=helm-microcks,app=podinfo install_seconds=$((installed - started)),ready_wait_seconds=$((ready - installed)),total_seconds=$((ready - started)),pods=${pods}i
+        EOF
+      artifacts:
+        paths:
+          - /data/artifacts/*.lp
+```
+
+The Workflow is the [provisioning Workflow](environment-provisioning-helm#the-provisioning-workflow) of the Helm
+example with two changes:
+
+- The `pricingUrl` and `inventoryUrl` configuration parameters take the URLs of the two services, and the
+  `Install chart` step sets the `backends` value of the chart to them. The Workflow does not know that the URLs belong
+  to mocks, so it can also install the application against the real services.
+- The `Export provisioning metrics` step tags the record with `provisioner=helm-microcks`, so these environments get
+  their own series in [Environment Metrics](environment-provisioning#environment-metrics).
+
+## The Test Workflow
+
+The [test Workflow](environment-provisioning#the-test-workflow) of the pattern checks that the application is up. This
+one checks that requests reach both mocks through the application, and that the `Inventory` mock answers by item:
+
+```yaml title="Test Workflow for the mocked services"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-microcks-test
+spec:
+  config:
+    url:
+      type: string
+  steps:
+    - name: Call the application and its mocked services
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          set -e
+          check() {
+            response=$(curl -sS --fail-with-body -X POST -H 'Content-Type: application/json' \
+              -d "{\"item\":\"$1\"}" "{{ config.url }}/api/echo" | tr -d '\\')
+            echo "$1: $response"
+            case "$response" in
+              *'"price":3.5'*) ;;
+              *) echo "No answer from the Pricing mock"; exit 1 ;;
+            esac
+            case "$response" in
+              *"\"available\":$2"*) ;;
+              *) echo "The Inventory mock did not answer with available: $2"; exit 1 ;;
+            esac
+          }
+          check espresso true
+          check decaf false
+          echo "Both mocks answered, and the Inventory mock answered by item"
+```
+
+The Workflow sends two requests, one for the item `espresso` and one for the item `decaf`, and passes only when each
+answer contains the price of the `Pricing` mock and the availability that the `Inventory` mock defines for that item.
+podinfo returns the answers of the mocks as JSON inside JSON strings, so `tr` removes the backslashes before the
+comparison.
+
+podinfo answers with status 200 even when a call to a mock fails, so the Workflow checks the content of the answer
+instead of its status. When you adapt the test, check for values that only the mocks return.
+
+## The Composite Workflow
+
+The composite Workflow starts Microcks, loads the OpenAPI files into it, provisions the environment with the URLs of
+the mocks and runs both test Workflows against the environment in parallel. It then checks that the application called
+both mocks and removes the environment with the teardown Workflow of the Helm example.
+
+```yaml title="Composite Workflow"
+apiVersion: testworkflows.testkube.io/v1
+kind: TestWorkflow
+metadata:
+  name: env-microcks-suite
+spec:
+  content:
+    files:
+      - path: /mock/pricing.yaml
+        content: |
+          openapi: 3.0.3
+          info:
+            title: Pricing
+            version: 1.0.0
+          paths:
+            /price:
+              post:
+                requestBody:
+                  content:
+                    application/json:
+                      schema: {}
+                responses:
+                  "200":
+                    description: The price of the item
+                    content:
+                      application/json:
+                        examples:
+                          list-price:
+                            value:
+                              source: pricing-mock
+                              price: 3.5
+      - path: /mock/inventory.yaml
+        content: |
+          openapi: 3.0.3
+          info:
+            title: Inventory
+            version: 1.0.0
+          paths:
+            /stock:
+              post:
+                x-microcks-operation:
+                  dispatcher: JSON_BODY
+                  dispatcherRules: |
+                    {
+                      "exp": "/item",
+                      "operator": "equals",
+                      "cases": {
+                        "decaf": "sold-out",
+                        "default": "in-stock"
+                      }
+                    }
+                requestBody:
+                  content:
+                    application/json:
+                      schema: {}
+                responses:
+                  "200":
+                    description: The stock of the item
+                    content:
+                      application/json:
+                        examples:
+                          in-stock:
+                            value:
+                              source: inventory-mock
+                              available: true
+                          sold-out:
+                            value:
+                              source: inventory-mock
+                              available: false
+  services:
+    microcks:
+      image: quay.io/microcks/microcks-uber:1.16.0-native
+      readinessProbe:
+        httpGet:
+          path: /api/health
+          port: 8080
+        periodSeconds: 2
+  steps:
+    - name: Load the OpenAPI files into Microcks
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          for file in /mock/*.yaml; do
+            curl -sS --fail-with-body -F "file=@$file" \
+              "http://{{ services.microcks.0.ip }}:8080/api/artifact/upload?mainArtifact=true"
+            echo
+          done
+    - name: Provision environment
+      execute:
+        workflows:
+          - name: env-microcks-provision
+            as: env
+            config:
+              namespace: "env-{{ execution.id }}"
+              pricingUrl: "http://{{ services.microcks.0.ip }}:8080/rest/Pricing/1.0.0/price"
+              inventoryUrl: "http://{{ services.microcks.0.ip }}:8080/rest/Inventory/1.0.0/stock"
+    - name: Run tests
+      execute:
+        workflows:
+          - name: env-smoke-test
+            config:
+              url: '{{ execution("env").outputs.url }}'
+          - name: env-microcks-test
+            config:
+              url: '{{ execution("env").outputs.url }}'
+    - name: Check that the application called both mocks
+      run:
+        image: curlimages/curl:8.11.1
+        shell: |
+          for api in Pricing Inventory; do
+            count=$(curl -sS --fail "http://{{ services.microcks.0.ip }}:8080/api/metrics/invocations/$api/1.0.0" \
+              | sed 's/.*"dailyCount":\([0-9]*\).*/\1/')
+            echo "$api mock: $count requests"
+            [ "$count" -gt 0 ]
+          done
+    - name: Tear down environment
+      condition: always
+      execute:
+        workflows:
+          - name: env-helm-teardown
+            config:
+              namespace: "env-{{ execution.id }}"
+              provisioner: helm-microcks
+```
+
+- The `spec.content.files` property mounts the OpenAPI files of the two services into every step.
+  [The OpenAPI Files](#the-openapi-files) explains what Microcks reads from them. The files are inline to keep the
+  example self-contained. In your own Workflow, keep them in your repository and mount them with
+  [`content.git`](/articles/test-workflows-content).
+- The `spec.services` property starts the `microcks` service before the first step. The `microcks-uber` image holds
+  all of Microcks in one container, without login and with a database in memory, and its `-native` tags start within
+  a few seconds. The readiness probe makes Testkube wait until Microcks answers, and it checks every 2 seconds instead
+  of the default 10 seconds, so the steps start sooner.
+- The `Load the OpenAPI files into Microcks` step uploads each file to the API of Microcks. The expression
+  `services.microcks.0.ip` is the IP address of the service pod. Microcks answers with the name and the version of the
+  API that it created, such as `Pricing:1.0.0`. `--fail-with-body` fails the step when Microcks rejects a file.
+- The `Provision environment` step passes the URLs of the mocks to the provisioning Workflow. Microcks serves the mock
+  of a REST API under `/rest/<title>/<version>`, with the `title` and the `version` of the `info` section of the
+  OpenAPI file, followed by the path of the operation. One instance serves the mocks of both APIs.
+- The `Check that the application called both mocks` step reads from Microcks how many requests each mock received
+  today, and fails when a mock received none. A test that passes without the application calling a mocked service then
+  does not go unnoticed.
+- The `Tear down environment` step has `condition: always`, so it also runs when a test or the check fails. It gets
+  `provisioner: helm-microcks`, so its health record carries the same tag as the provisioning record of this example.
+
+Run it like any other Workflow:
+
+```bash
+testkube run testworkflow env-microcks-suite --watch
+```
+
+The log of the execution shows the start of the service, the uploads, the provisioning, the two test executions
+running in parallel, the request counts and the teardown:
+
+```text
+microcks: 1 instance requested
+microcks/1: created
+microcks/1: assigned to 10.244.16.115 IP
+microcks/1: container started, waiting for readiness
+microcks/1: container ready
+
+Inventory:1.0.0
+Pricing:1.0.0
+
+env-microcks-provision-2 • scheduled (6b12c288a8226f0e720fa66d)
+env-microcks-provision-2 • passed
+
+env-smoke-test-12 • scheduled (6b12c295bf487ce80c9a7984)
+env-microcks-test-1 • scheduled (6b12c2956fa9f0d34ce23443)
+env-smoke-test-12 • passed
+env-microcks-test-1 • passed
+
+Pricing mock: 2 requests
+Inventory mock: 2 requests
+
+env-helm-teardown-12 • scheduled (6b12c29b6fa9f0d34ce2344d)
+env-helm-teardown-12 • passed
+```
+
+## The OpenAPI Files
+
+Microcks creates a mock only from named examples: it reads the `examples` property of a response, where each example
+has a name such as `list-price`, and ignores the single `example` property that the
+[Prism example](environment-provisioning-mocks) uses. Microcks still accepts a file without named examples, but answers
+the requests of an operation that has none with status 400.
+
+The operation of the `Pricing` API has one response example, so Microcks returns it for every request.
+
+The operation of the `Inventory` API has two, `in-stock` and `sold-out`, and the `x-microcks-operation` property tells
+Microcks how to select one. The `JSON_BODY` dispatcher evaluates the JSON Pointer `/item` on the body of the request
+and looks up the result in `cases`: the item `decaf` gets the example `sold-out`, and every other item gets the example
+`in-stock`. Microcks can also select an example by the path and query parameters of a request, or with a script. See
+the [OpenAPI conventions](https://microcks.io/documentation/references/artifacts/openapi-conventions/) and
+[dispatching](https://microcks.io/documentation/explanations/dispatching/) in the Microcks documentation.
+
+:::note
+Microcks does not check a request against the OpenAPI file before it answers, so a mock does not show that your
+application sends valid requests. Prism does, as the [Prism example](environment-provisioning-mocks) describes.
+:::
+
+## Running the Mocks as a Service
+
+Microcks runs in the namespace of the Runner, next to the execution of the composite Workflow, and not in the
+temporary namespace. Compared to a mock that is deployed into the environment, as in the
+[Prism example](environment-provisioning-mocks):
+
+- The Workflows need no Deployment, Service or ConfigMap for the mocks, and the `env-provisioner` ServiceAccount needs
+  no permissions for them.
+- Testkube removes Microcks when the execution ends. Only the namespace of the application is left for the
+  [cleanup Workflow](environment-provisioning-helm#the-cleanup-workflow) after an aborted execution.
+- The environment works only while the composite Workflow runs. An environment that should outlive the execution
+  needs the mocks inside it: deploy the `microcks-uber` image with a Deployment and a Service, as the Prism example
+  does for Prism.
+- The application reaches the mocks through the IP address of the service pod, not through a DNS name. If a
+  NetworkPolicy in the temporary namespace restricts outgoing traffic, allow traffic to the namespace of the Runner.
+- Microcks is not a pod of the environment, so the `pods` field of the provisioning record and the health record of
+  the teardown do not include it.
+
+## Choosing between Prism and Microcks
+
+Use Prism, as in [Provisioning an Environment with Mocked Services](environment-provisioning-mocks), when:
+
+- The application calls one service with an OpenAPI file, and a fixed answer for each operation is enough.
+- The mock should reject requests that do not match the OpenAPI file, so the tests also show that the application
+  sends valid requests.
+- The OpenAPI file has no named examples. Prism also uses a single `example`.
+
+Use Microcks when:
+
+- The application calls several services. One instance mocks all of them.
+- The answers should depend on the request, as for the `Inventory` API of this example.
+- The Workflow should check that the application called the mocks.
+- Some of the services are not REST services. Microcks also mocks gRPC, GraphQL, SOAP and event-driven APIs, which
+  this example does not show.
