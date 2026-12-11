@@ -276,11 +276,12 @@ instead: `true` passes the check, and `false` fails it once every Test Workflow 
 - `execution`, only when `workflowRef` names one Test Workflow, because a selector may match a different number of them later.
 
 The Control Plane runs a `pass` on every evaluation, so it takes only the part of the
-[expression language](/articles/test-workflows-expressions) whose values stay small: up to 1000 characters, at most 16 `+`, and
+[expression language](/articles/test-workflows-expressions) whose values stay small: up to 1000 characters, at most 16 joins, and
 only the functions `len`, `int`, `float`, `bool`, `string`, `floor`, `ceil`, `round`, `hash`, `at`, `trim`, `any`, `date` and
 `filter`, and wildcards. A `filter` condition reads only its item (`_`), and can't call `filter` or use a
 wildcard. `tojson`, `map`, `split`, `join`,
-`eval`, `range` and `jq` are refused. `testkube apply --dry-run` checks a `pass` without contacting the Control Plane.
+`eval`, `range` and `jq` are refused. Each `+` is a join, and so is each argument of `string` or `hash` after the first, because
+`string(a, a, a)` repeats `a` as `a + a + a` does. `testkube apply --dry-run` checks a `pass` without contacting the Control Plane.
 
 #### Rules for Quality Gates
 
