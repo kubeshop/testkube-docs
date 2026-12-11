@@ -507,6 +507,11 @@ spec:
 
 A transfer happens only when the new runner syncs the resource. A delete can't transfer it: only the owner can delete the resource.
 
+The new runner must have the GitOps capability, because only such a runner syncs. If the annotation names any other runner, or an ID
+that doesn't exist, nothing changes: the current owner keeps the resource. The annotation takes effect only while GitOps Resource
+Ownership is enabled. With the feature off, it is ignored, and any other runner with the GitOps capability takes the resource over on its
+next sync.
+
 The annotation names a runner, not a namespace, so it can't move a resource between two namespaces that the same runner syncs. See
 [Moving a Resource to Another Namespace of the Same Runner](/articles/gitops-multiple-namespaces#moving-a-resource-to-another-namespace-of-the-same-runner).
 
