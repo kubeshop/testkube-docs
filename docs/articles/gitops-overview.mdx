@@ -1,5 +1,5 @@
 ---
-description: How Testkube fits GitOps, covering the Runner GitOps capability that syncs CRDs to the Control Plane (including Boards, AI resources and Skills), resource ownership, pausing sync, Kubernetes Event Triggers and ArgoCD or Flux practices.
+description: How Testkube fits GitOps, covering the Runner GitOps capability that syncs CRDs to the Control Plane (including Boards, AI resources, Skills and Quality Gates), resource ownership, pausing sync, Kubernetes Event Triggers and ArgoCD or Flux practices.
 ---
 
 # GitOps with Testkube
@@ -182,13 +182,14 @@ need to remove or update it there (via the Dashboard or API) before syncs will b
 A runner with the GitOps capability can also sync the resources that live only in the Control Plane, so they can be managed in Git
 next to your Test Workflows:
 
-| Kind          | API version                     | Control Plane resource                                          |
-| ------------- | ------------------------------- | --------------------------------------------------------------- |
-| `Board`       | `insights.testkube.io/v1alpha1` | [Insights Board](/articles/test-insights)                       |
-| `MCPServer`   | `ai.testkube.io/v1alpha1`       | [MCP server for AI Agents](/articles/mcp-servers-for-ai-agents) |
-| `LLMProvider` | `ai.testkube.io/v1alpha1`       | [LLM provider](/articles/ai-configuration)                      |
-| `Skill`       | `ai.testkube.io/v1alpha1`       | A Skill of the Environment's library, which AI Agents share     |
-| `AIAgent`     | `ai.testkube.io/v1alpha1`       | [AI Agent](/articles/ai-agents)                                 |
+| Kind          | API version                         | Control Plane resource                                          |
+| ------------- | ----------------------------------- | --------------------------------------------------------------- |
+| `Board`       | `insights.testkube.io/v1alpha1`     | [Insights Board](/articles/test-insights)                       |
+| `MCPServer`   | `ai.testkube.io/v1alpha1`           | [MCP server for AI Agents](/articles/mcp-servers-for-ai-agents) |
+| `LLMProvider` | `ai.testkube.io/v1alpha1`           | [LLM provider](/articles/ai-configuration)                      |
+| `Skill`       | `ai.testkube.io/v1alpha1`           | A Skill of the Environment's library, which AI Agents share     |
+| `AIAgent`     | `ai.testkube.io/v1alpha1`           | [AI Agent](/articles/ai-agents)                                 |
+| `QualityGate` | `qualitygates.testkube.io/v1alpha1` | [Quality Gate](/articles/control-plane-resources#quality-gates) |
 
 This sync is off by default. Turn it on with the Helm value shown in
 [Enable a Runner with the GitOps capability via Helm](#enable-gitops-agent-via-helm). It grants the runner read access to
