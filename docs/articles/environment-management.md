@@ -96,16 +96,16 @@ was successful.
 
 ## Environment Settings
 
-You can access the settings for an existing Environment either from the same top-level menu or the corresponding
-toolbar button on the left:
+You can access the settings for an existing Environment either from the same top-level menu or from **Environment settings**
+in the navigation on the left:
 
 ![Environment Settings](../img/environment-settings.png)
 
-There are 6 panels for managing your Environment.
+There are 6 pages for managing your Environment.
 
 ### General
 
-Find the general settings for your environment on the **General** tab. You can also delete the environment here, but, be aware, this action cannot be undone.
+Find the general settings for your environment on the **General** page. You can also delete the environment here, but, be aware, this action cannot be undone.
 
 ![General Settings Dashboard](../img/general-settings-dashboard-072024.png)
 
@@ -152,7 +152,7 @@ actions a member can perform in a specific environment.
 
 #### Adding Environment Members
 
-To add new members to an Environment, select the Members tab under the Environment settings and use the "Add Collaborators"
+To add new members to an Environment, select **Members** under **Environment settings** and use the "Add Collaborators"
 section to search for and add individual members or teams from your organization.
 
 ![Add Environment Members](../img/add-environment-members.png)
@@ -175,14 +175,14 @@ allows you to manage and apply Resource Access controls.
 
 #### Listing Environment Members
 
-You can see a list of existing Environment members at the bottom of this panel, and change their role or remove them
+You can see a list of existing Environment members at the bottom of this page, and change their role or remove them
 using the popup menu on the right:
 
 ![Environment Members](../img/environment-members.png)
 
 ### Keyword Handling
 
-This tab allows you to manage the Filtering categories available for [Log Highlighting](/articles/log-highlighting)
+This page allows you to manage the Filtering categories available for [Log Highlighting](/articles/log-highlighting)
 
 ![Keyword Handling](../img/environment-keyword-handling.png)
 
@@ -199,7 +199,7 @@ You can add/edit/remove categories using the corresponding actions in the interf
 
 ### Queueing & Concurrency
 
-This panel allows you to configure the Queueing & Concurrency settings for your Environment
+This page allows you to configure the Queueing & Concurrency settings for your Environment
 
 - Environment Queue Limit / Max Queued Executions: Immediately abort new executions when the number of queued executions for this environment surpasses the given threshold.
 - Runner Concurrency Limit / Max Concurrent Executions: Queue this execution when ongoing executions when all runners surpasses the given threshold.
@@ -218,7 +218,7 @@ This tab allows you to configure Environment-level Product Features:
 
 ### MCP Server
 
-The **Testkube MCP Server** tab allows you to turn the MCP Server on or off for your Environment and provides easy access to the MCP Server endpoint
+The **Testkube MCP Server** page, under **AI & Integrations**, allows you to turn the MCP Server on or off for your Environment and provides easy access to the MCP Server endpoint
 with configuration examples for common IDEs - [Read More](/articles/mcp-hosted).
 
 ![MCP Server Settings](images/mcp-server-settings.png)

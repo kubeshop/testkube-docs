@@ -129,7 +129,7 @@ The `testkube set context` command needs the following values:
 The `testkube run testworkflow` command:
 
 - `--target name=...` runs the Workflow on the runner with that name, so the tests run inside the cluster of the Stage being verified and can
-  reach the application at its in-cluster address. You can find the runner names under Settings > Runners in the Testkube Dashboard.
+  reach the application at its in-cluster address. You can find the runner names under Environment settings > Runners in the Testkube Dashboard.
 - `-f` waits for the execution to finish. The CLI exits with `0` when the Workflow passes, and `|| exit 1` turns any failure into exit code `1`,
   which matches the `failureCondition` of the metric.
 

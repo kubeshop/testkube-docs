@@ -163,14 +163,14 @@ See [API Token Management](/articles/organization-management#api-tokens) for mor
 ## Control Plane Endpoint in the Testkube Dashboard
 
 The Testkube Dashboard provides convenient access to the Control Plane MCP endpoint for your Testkube Environments together with
-configuration examples for common IDEs, simply navigate to the Environment Settings page and select the **Testkube MCP Server** tab:
+configuration examples for common IDEs, open **AI & Integrations** → **Testkube MCP Server** in the navigation on the left:
 
 ![MCP Server Settings](images/mcp-server-settings.png)
 
 :::info Testkube Cloud vs Self-Hosted
 The MCP endpoint feature shown in the screenshots above is **enabled by default** in Testkube Cloud.
 
-For **self-hosted installations**, you must enable this feature in your Helm configuration (see below) before the **Testkube MCP Server** settings tab and endpoint become available.
+For **self-hosted installations**, you must enable this feature in your Helm configuration (see below) before the **Testkube MCP Server** page and endpoint become available.
 :::
 
 ## Enabling MCP for Self-Hosted Deployments
@@ -223,7 +223,7 @@ Before 2.16.0, MCP clients signed in through Dex, at `/mcp/auth/callback`. That 
 After deploying with MCP enabled, you need to enable it for each environment:
 
 1. Log in to your Testkube Dashboard
-2. Navigate to **Environment Settings** → **Testkube MCP Server**
+2. Navigate to **AI & Integrations** → **Testkube MCP Server**
 3. Turn the switch on, so that it shows **Enabled**
 4. Copy the configuration for your preferred IDE
 
