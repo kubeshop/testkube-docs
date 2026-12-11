@@ -98,28 +98,27 @@ for the supported report sources.
 
 ## Using Test Insights
 
-Test Insights are available from the top and left navigation menus. The Insights sidebar helps you navigate between boards:
+Open **Insights** in the navigation on the left. It lists your boards:
 
-- **All Boards** — a searchable grid of every board you can access in the Organization
-- **Execution Analysis** — the default board with premade charts
-- **Pinned Boards** — boards you have pinned for quick access
-- **Shared Boards** — boards shared across the Organization
-- **Private Boards** — boards visible only to you
+- **Execution analysis** — the default board with premade charts
+- **All boards** — a searchable grid of every board you can access in the Organization
+- **Pinned boards** — boards you have pinned for quick access
+- **Shared boards** — boards shared across the Organization
+- **Private boards** — boards visible only to you
 
 ![Test Insights Overview](images/insights-overview.png)
 
-Use **All Boards** to browse, search, and paginate through every board at a glance. Each card shows the board name,
+Use **All boards** to browse, search, and paginate through every board at a glance. Each card shows the board name,
 description, analysis count, and layout summary. Click a card to open the board.
 
-You can create a board from **+ Create a new board** at the bottom of the sidebar or from the **New Board** button on
-the All Boards page.
+You can create a board from the **New Board** button on the All boards page.
 
 :::note
 Boards can be **shared across the Organization** or kept **private**. Private boards are visible only to their
 creator. Shared boards are visible to all Organization members, but only the creator or an Organization admin can
 edit or rearrange them. Deleting a shared board requires Organization admin permissions.
 
-Pinning a board is personal — it adds the board to your **Pinned Boards** section without changing who can access it.
+Pinning a board is personal — it adds the board to your **Pinned boards** section without changing who can access it.
 
 If Insights should not be available in your Organization, disable it from the
 [Product Features Panel](/articles/organization-management#product-features).
@@ -147,10 +146,10 @@ candidates for optimization to reduce testing bottlenecks, improve cycle times a
 When you create or edit a board, you can choose its visibility:
 
 - **Shared across organization** — visible to all Organization members. The creator and Organization admins can edit
-  the board and its analyses. Organization admins can also reorder shared boards in the sidebar.
+  the board and its analyses.
 - **Private** — visible only to you. You can edit and delete your private boards.
 
-Private and pinned boards show **Private** and **Pinned** badges on the board page and on cards in All Boards.
+Private and pinned boards show **Private** and **Pinned** badges on the board page and on cards in All boards.
 
 ### Managing Custom Boards
 
@@ -160,14 +159,11 @@ with your testing activities.
 
 You can manage a board as follows:
 
-- **Create Board**: Click **+ Create a new board** in the sidebar or **New Board** on the All Boards page.
+- **Create Board**: Click **New Board** on the All boards page.
   In the creation dialog, set the name, slug, description, and visibility, then add your first analysis.
 
-- **Pin Board**: Pin a board from its actions menu (on the board page or on a card in All Boards) or from the pin
-  icon next to a board in the sidebar. Pinned boards appear under **Pinned Boards** for quick access.
-
-- **Reorder shared boards**: Organization admins can drag shared boards in the sidebar to change their order for
-  everyone in the Organization.
+- **Pin Board**: Pin a board from its actions menu, on the board page, on a card in All boards, or next to the board
+  under Insights in the navigation. Pinned boards appear under **Pinned boards** for quick access.
 
 - **Rearrange analyses**: Hover an analysis and use the handle in the top-right corner to drag and drop it.
   You can move it to a new row or place it before or after another analysis. You can only add up to three analyses

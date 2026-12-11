@@ -9,7 +9,7 @@ create a Webhook, for example, to notify your team if a critical API test fails 
 Testkube (based on your Webhook configuration) sends an HTTP POST request to a Slack Webhook URL which then posts a message in the _Alerts_ channel. The Slack Webhook URL is a private entrance (of sorts) to the _Alerts_ channel,
 automatically turning data into a chat message for your team. This allows Testkube to communicate with Slack without the need for you to manually copy/paste this message.
 
-You can create and manage **Webhooks** in your **Environment** via the **Testkube Dashboard**, selecting **Integrations** from the left navigation pane then proceeding to the **Webhooks** tab.
+You can create and manage **Webhooks** in your **Environment** via the **Testkube Dashboard**, selecting **Webhooks** under **Events & Triggers** in the navigation on the left.
 For additional information, read [Webhooks](/articles/webhooks).
 
 ![Webhooks](../articles/images/testkube-dashboard-integrations-webhooks.png)

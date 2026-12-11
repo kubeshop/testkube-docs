@@ -1,5 +1,5 @@
 ---
-description: Tour of the Integrations section of the Dashboard and its Kubernetes Event Triggers, Webhooks, CI/CD Tools and Integration Examples tabs.
+description: Tour of the Dashboard pages for Kubernetes Event Triggers, Webhooks, CI/CD Tools and Integration Examples.
 ---
 
 # Integrations Overview
@@ -8,6 +8,9 @@ The **Integrations Overview** provides insight into how Testkube connects with t
 Kubernetes and CI/CD systems (GitHub Actions, GitLab CI, and Jenkins) along with Slack and other collaboration tools.
 Integrations allow you to automate testing and trigger Workflows based on system events. They also help you run tests
 as part of deployments, react to infrastructure changes, and stay informed without adding manual steps.
+
+In the navigation on the left, **Kubernetes Triggers** and **Webhooks** are under **Events & Triggers**, and
+**CI/CD Tools** and **Integration Examples** are under **AI & Integrations**.
 
 ## Kubernetes Event Triggers
 
@@ -29,7 +32,7 @@ Testkube integrates with CI/CD tools (such as GitHub Actions, GitLab CI, and Jen
 testing, and deploying code, helping you deliver software faster and more reliably. For example, you can automatically run integration or end-to-end tests
 after code is merged or before deploying to production.
 
-This tab displays CI/CD tools that are commonly integrated with Testkube. Select each to learn more.
+This page displays CI/CD tools that are commonly integrated with Testkube. Select each to learn more.
 
 ![CI/CD Tools](../articles/images/testkube-dashboard-integrations-ci-cd-tools.png)
 
@@ -39,6 +42,6 @@ You can view tutorials and access examples specific to tools like **PagerDuty**,
 You can send an alert to a Slack channel when a critical test fails, for example, or you can notify the on-call team when performance tests exceed defined thresholds.
 You can also integrate Testkube with your existing infrastructure processes and Workflows.
 
-This tab displays integration examples, and you can select each to learn more.
+This page displays integration examples, and you can select each to learn more.
 
 ![Integration Examples](../articles/images/testkube-dashboard-integrations-examples.png)
