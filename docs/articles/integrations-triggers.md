@@ -12,8 +12,8 @@ Check out the [Kubernetes Event Triggers](/articles/test-triggers) document to l
 in Testkube.
 :::
 
-Triggers are defined under an Environment and are managed from the "Kubernetes Triggers" tab in the Integrations
-panel:
+Triggers are defined under an Environment and are managed from **Kubernetes Triggers** under **Events & Triggers** in the
+navigation on the left:
 
 ![Triggers](../img/integrations-triggers.png)
 
@@ -21,7 +21,7 @@ You will see the list of currently available triggers. Select one of these to re
 
 ## Creating a New Trigger
 
-Select the **Create a new trigger** button to create a new Kubernetes Trigger:
+Select the **Create Trigger** button to create a new Kubernetes Trigger:
 
 ![Create New Trigger](../img/create-new-trigger.png)
 
