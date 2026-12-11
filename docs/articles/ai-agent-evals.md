@@ -21,7 +21,7 @@ Judging uses tokens of the judge model. They count in the token usage and toward
 
 ## Turn on evals
 
-1. Open the Environment, then **AI Settings** → **AI Agents**, and open the AI Agent.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**, and open the AI Agent.
 2. Open the **Evals** tab.
 3. Turn on the switch of the **Evals** card.
 

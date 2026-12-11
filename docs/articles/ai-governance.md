@@ -36,15 +36,15 @@ On a self-hosted control plane, AI governance needs PostgreSQL, and the **AI & G
 
 **Organization Management** groups these pages under **AI & Governance**. **Models**, **Agent Access** and **Token Limits** cover every Environment; filter by **Environment** to narrow them.
 
-| Page              | What it shows                                                                                                                                               | Read more                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Models            | Every model, with its provider and Environment. With RBAC, a model links to its details in that Environment's **AI Settings**, to see who is limited to it. | [Model access](ai-model-access#review-models-across-an-environment)    |
-| Skills            | The Organization's Skills, which AI Agents and Test Bundles in every Environment can use. Select a Skill to see where it's used.                            | [Skills](skills-for-ai-agents)                                         |
-| Agent Access      | Every AI Agent and who can use it. **Edit access** changes it.                                                                                              | [AI Agent access](ai-agent-access#review-access-across-an-environment) |
-| Token Limits      | Every token limit and pause in the Organization, with tokens used and when each resets. Add, edit, pause and resume limits here.                            | [Token limits and pauses](ai-token-limits#review-all-limits)           |
-| Identity provider | The identity provider MCP Servers use to act as the person who chats, with that person's own permissions.                                                   | [Identity provider sign-in](ai-identity-provider-sign-in)              |
-| Tracing           | Where the Organization's AI traces are sent: AWS CloudWatch or any OTLP endpoint.                                                                           | [AI tracing](ai-tracing)                                               |
-| AI Audit Log      | Opens the Audit log filtered to the **MCP Tool Called** event type: every tool call, the ones an AI Agent made and the ones served.                         | [Audit log](audit-logs#ai-and-mcp-events)                              |
+| Page              | What it shows                                                                                                                                                        | Read more                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Models            | Every model, with its provider and Environment. With RBAC, a model links to its details under that Environment's **AI & Integrations**, to see who is limited to it. | [Model access](ai-model-access#review-models-across-an-environment)    |
+| Skills            | The Organization's Skills, which AI Agents and Test Bundles in every Environment can use. Select a Skill to see where it's used.                                     | [Skills](skills-for-ai-agents)                                         |
+| Agent Access      | Every AI Agent and who can use it. **Edit access** changes it.                                                                                                       | [AI Agent access](ai-agent-access#review-access-across-an-environment) |
+| Token Limits      | Every token limit and pause in the Organization, with tokens used and when each resets. Add, edit, pause and resume limits here.                                     | [Token limits and pauses](ai-token-limits#review-all-limits)           |
+| Identity provider | The identity provider MCP Servers use to act as the person who chats, with that person's own permissions.                                                            | [Identity provider sign-in](ai-identity-provider-sign-in)              |
+| Tracing           | Where the Organization's AI traces are sent: AWS CloudWatch or any OTLP endpoint.                                                                                    | [AI tracing](ai-tracing)                                               |
+| AI Audit Log      | Opens the Audit log filtered to the **MCP Tool Called** event type: every tool call, the ones an AI Agent made and the ones served.                                  | [Audit log](audit-logs#ai-and-mcp-events)                              |
 
 ![AI & Governance Token Limits page](images/ai-governance-limits.png)
 
@@ -54,7 +54,7 @@ On a self-hosted control plane, AI governance needs PostgreSQL, and the **AI & G
 
 - **Organization admins and owners** can open the AI & Governance pages and change everything on them.
 - Members and Org-wide read users can see the Organization's Skills; only Organization admins and owners can change them.
-- **Environment admins** can set token limits and pauses for their Environment and its AI Agents, from **AI Settings**. They can use every AI Agent, but can't change AI Agent access or model access.
+- **Environment admins** can set token limits and pauses for their Environment and its AI Agents, from **AI & Integrations**. They can use every AI Agent, but can't change AI Agent access or model access.
 - **The creator of an AI Agent** can make it public or private.
 
 ## Related
