@@ -743,6 +743,11 @@ const sidebars = {
               label: "Status Pages",
               id: "articles/status-pages",
             },
+            {
+              type: "doc",
+              label: "Quality Gates",
+              id: "articles/quality-gates",
+            },
           ],
         },
         {
