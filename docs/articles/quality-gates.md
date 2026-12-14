@@ -4,12 +4,12 @@ description: Define Quality Gates that judge the latest Test Workflow Executions
 
 # Quality Gates
 
-A Quality Gate is a policy that judges Test Workflow Executions that have already run and gives one verdict for each
-subject, such as a release or a pull request. Use it to answer questions such as "Is release 2.1 ready to ship?" from the
-results Testkube already has, instead of rerunning tests or reading through Executions by hand.
+A Quality Gate is a policy that combines Test Workflow Executions with manual approvals to create a single pass/fail decision. Quality gates can be used to determine if code is ready to be merged, if a build is ready for release, or any other situation that requires aggregate decisions.
 
-A gate doesn't run anything. It reads the latest finished Execution of each Test Workflow it checks, adds the decisions people
-made (approvals, waivers and holds), and keeps a verdict that your pipeline, your team or an AI Agent can read.
+A gate makes that decision once for each **subject**. The subject is how the gate groups Executions: you name one or more
+[execution tag](/articles/execution-tags) keys, and Executions with the same values for those keys form one group. A gate with
+the subject `release` puts every Execution tagged `release=2.1` in one group and every Execution tagged `release=2.2` in another,
+and gives each group its own decision.
 
 :::info Preview
 Quality Gates are a preview feature, so their behavior and fields may still change. They are on by default in Testkube Cloud.
@@ -19,21 +19,30 @@ the Control Plane on PostgreSQL (see [Enabling Quality Gates On-Prem](#enabling-
 
 ## How a Quality Gate Works
 
-| Term            | What it is                                                                                                                                                                               |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gate**        | The policy: what it judges (its subject), which Executions count (`where`), its checks, and who may override its verdict.                                                                |
-| **Subject**     | The [execution tag](/articles/execution-tags) keys that identify what is judged, such as `release`, or `repo` and `pr`. Each set of values, such as `release=2.1`, is judged on its own. |
-| **Check**       | One named rule. A Test Workflow check is decided by Executions; a manual check is decided by a person.                                                                                   |
-| **Evaluation**  | The gate's verdict for one subject value, such as `release=2.1`, with the status of each check.                                                                                          |
-| **Attestation** | A person's decision on an evaluation: approve or reject a manual check, or waive, hold or release the whole evaluation.                                                                  |
+Take a gate that decides whether a release can ship. It has three **checks**, the rules every release must meet:
 
-A typical flow:
+- the `unit-tests` Test Workflow passes;
+- the `e2e` Test Workflow passes;
+- the release owner signs off.
 
-1. Your pipeline runs Test Workflows and tags their Executions with the subject, for example `--tag release=2.1`.
-2. When an Execution of a Test Workflow the gate checks finishes, Testkube finds the subject in its tags and recomputes that
-   subject's evaluation. The first such Execution creates the evaluation.
-3. The people who approve manual checks sign off on them, and, when needed, someone waives or holds the evaluation.
-4. Your pipeline, release tooling or team reads the verdict: `passed`, `blocked`, `pending` or `held`.
+The first two are Test Workflow checks: Testkube decides them from the latest finished Execution of each Test Workflow. The
+third is a manual check, which a person decides by approving or rejecting it.
+
+The gate's subject is `release`, so your pipeline tags each Execution with the release it tests, for example
+`--tag release=2.1`. For each release, the gate keeps an **evaluation**: where each check stands for that release, and the
+**verdict** that follows from them:
+
+- `passed` when every required check passed;
+- `pending` while a required check still waits for an Execution or an approval;
+- `blocked` when a required check failed.
+
+You don't need to start an evaluation. Each time an Execution tagged `release=2.1` finishes, the gate updates the evaluation
+for `release=2.1`, and the first one creates it. Your pipeline, release tooling or team reads the verdict to decide whether
+2.1 can ship.
+
+People can also overrule the checks. Someone the gate allows can **waive** an evaluation to pass it despite a failing check,
+such as a known flaky test, or **hold** it to stop a release whose checks pass, which makes its verdict `held`. Each of these
+decisions, like every approval and rejection, is recorded as an **attestation**: who decided, when and why.
 
 ## A First Quality Gate
 
@@ -74,8 +83,8 @@ spec:
 testkube apply -f release-gate.yaml
 ```
 
-Each finished Execution tagged `release=2.1` and `branch=main` of `unit-tests` or `api-smoke` now updates the evaluation of
-`release=2.1`. Its verdict is `passed` once the latest finished Execution of each of them passed.
+From now on, whenever an Execution of `unit-tests` or `api-smoke` tagged `release=2.1` and `branch=main` finishes, the gate
+updates the evaluation for `release=2.1`. Its verdict is `passed` once the latest Execution of both Test Workflows passed.
 
 You can also create the gate in the Dashboard: open **Quality Gates** in the Environment's navigation and select
 **Create a Quality Gate**.
@@ -138,13 +147,14 @@ and ending with a letter or number.
 
 ### Subject
 
-`subject` lists the execution tag keys that identify what is judged. Each distinct set of values gets its own evaluation:
+`subject` lists the execution tag keys the gate groups Executions by. Executions with the same values for all of these keys
+form one group, and each group gets its own evaluation:
 
-- `subject: [release]` gives one evaluation per release: `release=2.0`, `release=2.1` and so on.
-- `subject: [repo, pr]` gives one evaluation per pull request.
-- An empty or missing `subject` gives one ongoing evaluation for every Execution the gate checks.
+- `subject: [release]` groups Executions by release, with one evaluation for `release=2.0`, one for `release=2.1` and so on.
+- `subject: [repo, pr]` groups them by pull request: `repo=checkout, pr=42` and `repo=checkout, pr=43` are separate groups.
+- An empty or missing `subject` puts every Execution the gate checks in a single group, with one ongoing evaluation.
 
-An Execution counts toward a subject only if it has every subject key as a tag. At most 10 keys of up to 63 characters each
+An Execution belongs to a group only if it has every subject key as a tag. An Execution without them isn't counted by the gate. At most 10 keys of up to 63 characters each
 are allowed, and keys can't contain commas or equals signs.
 
 :::warning
