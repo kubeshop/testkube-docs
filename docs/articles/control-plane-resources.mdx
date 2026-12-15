@@ -24,7 +24,7 @@ All three use the same manifests and the same validation, so a manifest the CLI 
 | `MCPServer`   | `ai.testkube.io/v1alpha1`           | `mcpserver`   | Environment  | [MCP server for AI Agents](/articles/mcp-servers-for-ai-agents) |
 | `Skill`       | `ai.testkube.io/v1alpha1`           | `skill`       | Environment  | A Skill of the Environment's library, which AI Agents share     |
 | `AIAgent`     | `ai.testkube.io/v1alpha1`           | `aiagent`     | Environment  | [AI Agent](/articles/ai-agents)                                 |
-| `QualityGate` | `qualitygates.testkube.io/v1alpha1` | `qualitygate` | Environment  | A [Quality Gate](#quality-gates)                                |
+| `QualityGate` | `qualitygates.testkube.io/v1alpha1` | `qualitygate` | Environment  | [Quality Gate](/articles/quality-gates)                         |
 
 A Board belongs to the Organization and is shared by all its Environments. The other kinds belong to one Environment.
 
@@ -200,7 +200,8 @@ applying the export back keeps the stored values.
 ### Quality Gates
 
 A Quality Gate is a policy that judges the Test Workflow Executions that already ran and gives one verdict per subject, such as
-one per release. It runs no Test Workflows itself:
+one per release. It runs no Test Workflows itself. [Quality Gates](/articles/quality-gates) describes the checks, verdicts and
+approvals; this section covers the manifest:
 
 ```yaml
 apiVersion: qualitygates.testkube.io/v1alpha1
