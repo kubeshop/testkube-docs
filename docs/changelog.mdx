@@ -20,13 +20,12 @@ Control Plane is available in Helm chart `v2.340.0` and the Runner is available 
 
 ### Upgrade notes
 
-- The `drain` maintenance mode is now called `cordon`. There is no alias, so the Control Plane, the agent and the CLI refuse a `drain` value. Change every `MAINTENANCE_MODE` setting and Helm value before you upgrade.
 - Test Workflow expressions now use the usual operator precedence, with `&&` binding tighter than `||`. An expression that relied on the old behavior, such as `a || b && c`, changes meaning, so add parentheses before you upgrade.
 - Several expression functions were corrected: `len()` counts characters instead of bytes, `entries()` returns its entries sorted by key, `floor()`, `ceil()` and `round()` return integers unchanged, and `int()`, `json()` and expression printing keep every digit of a large number instead of switching to exponent form. A workflow that depended on the old results will see different values.
 - A leading minus now applies only to the operand that follows it, and a ternary nests in the `else` branch instead of applying to the whole condition.
-- Quality Loop no longer reads `.testkube/git-integration.yml`. Move what it held into the Quality Loop settings of the Environment.
+- The Advanced GitHub Integration no longer reads `.testkube/git-integration.yml`. Move what it held into the integration's settings for the Environment.
 - Deleting a Resource Group now requires an Organization admin. Members with write access on the group keep managing its credentials.
-- Self-hosted: this release adds PostgreSQL migrations that rename the Quality Loop tables, drop the unused Inbox tables and resync the denormalized execution status. They run on startup.
+- Self-hosted: this release adds PostgreSQL migrations, which run on startup.
 
 ### AI Agent steps in Test Workflows
 
@@ -75,7 +74,7 @@ Control Plane is available in Helm chart `v2.340.0` and the Runner is available 
 - **Silent runs over MCP:** The hosted `run_workflow` MCP tool takes a `silent` parameter, which keeps a run out of Insights, metrics, CDEvents, webhooks and workflow health. An execution's published output values are returned over MCP.
 - **Cron:** Workflows that use a changed template are rescheduled.
 
-### Quality Loop
+### Advanced GitHub Integration
 
 - **Why no Test Workflow matched:** A pull request with no matching Test Workflow says why, instead of going quiet.
 - **Aborted reads as Aborted:** The pull request gate table shows aborted executions as Aborted.
