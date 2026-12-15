@@ -226,3 +226,5 @@ podinfo
 (?i)vcluster
 (?i)teardowns?
 Microcks
+A2A
+Agent2Agent

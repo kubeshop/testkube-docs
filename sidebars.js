@@ -1048,6 +1048,42 @@ const sidebars = {
               ],
             },
             {
+              type: "category",
+              label: "Testkube A2A Server",
+              items: [
+                {
+                  type: "doc",
+                  label: "Overview",
+                  id: "articles/a2a-overview",
+                },
+                {
+                  type: "doc",
+                  label: "Enabling A2A",
+                  id: "articles/a2a-enabling",
+                },
+                {
+                  type: "doc",
+                  label: "Authentication & Access",
+                  id: "articles/a2a-authentication",
+                },
+                {
+                  type: "doc",
+                  label: "Turns & Tasks",
+                  id: "articles/a2a-turns",
+                },
+                {
+                  type: "doc",
+                  label: "Test Creation over A2A",
+                  id: "articles/a2a-test-creation",
+                },
+                {
+                  type: "doc",
+                  label: "Troubleshooting",
+                  id: "articles/a2a-troubleshooting",
+                },
+              ],
+            },
+            {
               type: "doc",
               label: "Testkube Skills",
               id: "articles/testkube-skills",
