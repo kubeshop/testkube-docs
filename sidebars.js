@@ -915,7 +915,7 @@ const sidebars = {
                 },
                 {
                   type: "doc",
-                  label: "Connected MCP Servers",
+                  label: "AI Agent MCP Servers",
                   id: "articles/mcp-servers-for-ai-agents",
                 },
                 {
