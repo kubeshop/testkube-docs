@@ -743,6 +743,11 @@ const sidebars = {
               label: "Status Pages",
               id: "articles/status-pages",
             },
+            {
+              type: "doc",
+              label: "Quality Gates",
+              id: "articles/quality-gates",
+            },
           ],
         },
         {
@@ -794,6 +799,11 @@ const sidebars = {
               type: "doc",
               label: "Credential Management",
               id: "articles/credential-management",
+            },
+            {
+              type: "doc",
+              label: "Maintenance Modes",
+              id: "articles/maintenance-modes",
             },
           ],
         },
@@ -1073,6 +1083,11 @@ const sidebars = {
               type: "doc",
               label: "GitOps with Testkube",
               id: "articles/gitops-overview",
+            },
+            {
+              type: "doc",
+              label: "Syncing Several Namespaces",
+              id: "articles/gitops-multiple-namespaces",
             },
             {
               type: "doc",

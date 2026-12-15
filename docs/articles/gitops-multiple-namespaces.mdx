@@ -1,0 +1,417 @@
+---
+description: Set up one runner with the GitOps capability to sync Testkube resources and Control Plane resources from several Kubernetes namespaces, or the whole cluster, into one or more Environments, and how names, ownership and deletes work across namespaces.
+---
+
+# Syncing Several Namespaces with One Runner
+
+By default, a [runner with the GitOps capability](/articles/gitops-overview#the-testkube-gitops-agent) syncs the Testkube
+resources of its own namespace into the Environment it's connected to. One runner can instead watch several namespaces, or
+every namespace of the cluster, and sync each namespace into an Environment you choose. This lets one runner serve several
+teams, each with its own namespace in Git and its own Environment in Testkube.
+
+The namespaces you choose apply to every resource the runner syncs:
+
+- TestWorkflows, TestWorkflow Templates, TestTriggers, WorkflowTriggers, Webhooks and Webhook Templates.
+- The [Control Plane resources](/articles/gitops-overview#syncing-control-plane-resources), when the runner syncs them:
+  Insights Boards, MCP servers, LLM providers, Skills and AI Agents.
+
+```mermaid
+flowchart LR
+    subgraph Kubernetes Cluster
+        direction TB
+        subgraph testkube
+            RUNNER[runner with the GitOps capability]
+            CRD_0[(CRDs)]
+        end
+        subgraph team-a
+            CRD_A[(CRDs)]
+        end
+        subgraph team-b
+            CRD_B[(CRDs)]
+        end
+    end
+
+    subgraph Control Plane
+        direction TB
+        ENV_R[(Runner's Environment)]
+        ENV_B[(Team B Environment)]
+    end
+
+    CRD_0 -.-> RUNNER
+    CRD_A -.-> RUNNER
+    CRD_B -.-> RUNNER
+    RUNNER -- "testkube, team-a" --> ENV_R
+    RUNNER -- "team-b" --> ENV_B
+
+    style RUNNER fill:#d5f5e3,stroke:#27ae60
+    style ENV_R fill:#d5f5e3,stroke:#27ae60
+    style ENV_B fill:#d5f5e3,stroke:#27ae60
+```
+
+## Requirements
+
+- **A runner with the GitOps capability**, installed with the `testkube-runner` chart as described in
+  [Enable a Runner with the GitOps capability via Helm](/articles/gitops-overview#enable-gitops-agent-via-helm). The chart
+  values on this page need a runner version that supports `gitops.namespaces`.
+- **A Control Plane that supports syncing several namespaces.** The runner checks this when it starts. With a Control Plane that
+  doesn't, the runner syncs only its own namespace into its own Environment, and refuses to start with any other setting (see
+  [Start-up Checks](#start-up-checks)).
+- **Access to every Environment you sync into.** A namespace can only sync into an Environment the runner has access to (see
+  [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)). Syncing into an Environment other
+  than the runner's own needs a Control Plane and a runner version that support runners with several Environments; an earlier
+  Control Plane refuses such a runner when it connects, so it doesn't start.
+
+## Choosing the Namespaces
+
+Set `gitops.namespaces` in the `testkube-runner` chart values. It takes a list of namespaces:
+
+```yaml
+gitops:
+  enabled: true
+  namespaces:
+    - testkube
+    - team-a
+    - team-b
+```
+
+Or a map from namespace to Environment ID, described in
+[Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments):
+
+```yaml
+runner:
+  enabled: false
+gitops:
+  enabled: true
+  namespaces:
+    testkube: ""
+    team-a: ""
+    team-b: <team-b-environment-id>
+```
+
+To sync every namespace of the cluster, set `gitops.watchAllNamespaces`:
+
+```yaml
+gitops:
+  enabled: true
+  watchAllNamespaces: true
+```
+
+| Value                             | Namespaces the runner syncs                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Neither value set                 | The runner's own namespace only, as before.                                                             |
+| `gitops.namespaces`               | Exactly the namespaces listed. Add the runner's own namespace to the list if it should still be synced. |
+| `gitops.watchAllNamespaces: true` | Every namespace of the cluster.                                                                         |
+| Both                              | Every namespace. When `gitops.namespaces` is a map, its namespaces sync into their Environments.        |
+
+The chart grants the runner what it needs to read the synced resources in each namespace it watches: a Role in each namespace
+of `gitops.namespaces`, or a ClusterRole with `gitops.watchAllNamespaces`. The Role covers the custom resources of the Control
+Plane resources and the ConfigMaps Skills are read from when `gitops.controlPlaneResources.enabled` is set. A namespace must
+exist before the chart can create its Role in it.
+
+When you remove a namespace from the list, the runner stops watching it, but the resources it synced from that namespace stay in
+the Control Plane. Delete them there, or delete their custom resources before you remove the namespace, so the runner deletes them
+first.
+
+:::tip
+The runner reads its namespaces from the `GITOPS_NAMESPACES` environment variable, which the chart sets from these values. Each
+entry is `namespace`, `namespace=<environment-id>` or `*` for every namespace, separated by commas, for example
+`testkube,team-a,team-b=<team-b-environment-id>`.
+:::
+
+## Syncing Namespaces into Other Environments
+
+A namespace without an Environment ID syncs into the runner's Environment. For a runner with access to one Environment, that's
+its only Environment. For a runner with access to several, it's the Environment of `runner.envId` in the chart values. To sync a
+namespace into another Environment, map it to that Environment's ID:
+
+```yaml
+runner:
+  enabled: false
+  envId: <runner-environment-id>
+gitops:
+  enabled: true
+  namespaces:
+    testkube: ""
+    team-b: <team-b-environment-id>
+```
+
+- **The runner needs access to the Environment.** Create the runner with the GitOps capability only and with access to each
+  Environment it syncs into, for example with
+  `testkube create runner <name> --gitops --env <runner-environment> --env <team-b-environment>` (see
+  [`testkube create runner`](/cli/testkube-create-runner)). Without a capability flag the command creates a runner that runs
+  executions, and a runner with several Environments can't run executions yet (see below). The runner is listed in each of its
+  Environments as soon as you create it, but it can only connect with a Control Plane and a runner version that support runners
+  with several Environments (see [Requirements](#requirements)).
+- **Use the Environment ID, not its name or slug.** The ID is part of the Dashboard URL of the Environment:
+  `/organization/<organization-id>/environment/<environment-id>/`.
+- **An empty value means the runner's Environment.** `team-a: ""` and listing `team-a` in a list are the same. For a runner with
+  access to several Environments, set `runner.envId` to one of them: without it, the namespaces without an Environment ID have no
+  Environment and the Control Plane refuses their resources, and with an Environment the runner has no access to, it refuses them
+  too.
+- **`watchAllNamespaces` keeps the map.** With both values set, the namespaces of the map sync into their Environments, and every
+  other namespace syncs into the runner's Environment.
+- **A runner with several Environments only syncs.** A runner with access to more than one Environment can't run executions yet,
+  so set `runner.enabled: false`, as in the examples above. `gitops.enabled` alone doesn't turn executions off: `runner.enabled`
+  is `true` by default, so the runner still starts its execution component, the Control Plane refuses it, and the runner logs a
+  warning for every attempt. With `runner.enabled: false` the runner only syncs and sends health checks of its own, so it doesn't
+  look offline while no resource changes. Run the workflows of each Environment on another runner of that Environment, and see
+  [Running Workflows in Their Namespace](#running-workflows-in-their-namespace).
+
+## Start-up Checks
+
+The runner checks its namespaces against the Control Plane when it starts, and exits with an error rather than syncing a namespace
+into the wrong place. The error is in the runner's log:
+
+| Error in the runner's log                                                                  | Cause and fix                                                                                                                             |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `namespace "team-b" maps to Environment "...", which is not an Environment of the agent`   | The runner has no access to that Environment. Give it access, or fix the ID. The message lists the Environments the runner has access to. |
+| `... but the Control Plane lacks the sync-multi-namespace capability`                      | The Control Plane can't sync several namespaces yet. Sync only the runner's own namespace until it's upgraded.                            |
+| `namespace "team-a" appears more than once`, `entry "..." has no Environment id after '='` | A malformed `GITOPS_NAMESPACES` value. Fix the chart values.                                                                              |
+| `entry "*=..." cannot map "*" to an Environment`                                           | `*` can't be mapped. Map the namespaces you want in other Environments one by one.                                                        |
+
+## Syncing Control Plane Resources from Several Namespaces
+
+With `gitops.controlPlaneResources.enabled` set (see
+[Syncing Control Plane Resources](/articles/gitops-overview#syncing-control-plane-resources)), the runner syncs Boards, MCP
+servers, LLM providers, Skills and AI Agents from every namespace it watches, each into the Environment of its namespace:
+
+```yaml
+runner:
+  enabled: false
+gitops:
+  enabled: true
+  namespaces:
+    testkube: ""
+    team-b: <team-b-environment-id>
+  controlPlaneResources:
+    enabled: true
+```
+
+A few things work differently for these resources:
+
+- **The runner checks its access in every namespace.** When it starts, the runner checks that it may list and watch each kind in
+  every namespace it watches, or across the cluster with `watchAllNamespaces`. A kind it can't read in one of them isn't synced at
+  all, and the runner logs a warning naming the kind and the namespace; it keeps syncing everything else. The chart grants this
+  access, so the warning usually means a namespace was added outside the chart, or a Role was changed.
+- **A Skill reads its `SKILL.md` from its own namespace.** With `skillFrom.configMapKeyRef`, the ConfigMap must be in the same
+  namespace as the Skill or AI Agent that names it (see [Skills](/articles/control-plane-resources#skills)).
+- **Boards belong to the Organization.** A Board is shared by all the Environments of an Organization, so Boards of the same name in
+  two namespaces target the same Board, even when the namespaces sync into different Environments. The runner syncs only one of
+  them, by the rule in [Resources with the Same Name in Several Namespaces](#resources-with-the-same-name-in-several-namespaces),
+  applied across all the namespaces it watches. Give each Board a name that is unique across the Organization.
+
+## Resources with the Same Name in Several Namespaces
+
+The Control Plane knows a resource by its kind and name in an Environment, not by its namespace. When two namespaces that sync into
+the **same** Environment both have a resource of the same kind and name, for example a TestWorkflow `smoke` in `testkube` and in
+`team-a`, only one of them is synced:
+
+- **The older resource wins.** The one with the earlier `metadata.creationTimestamp` syncs. On a tie, the one whose namespace
+  sorts first alphabetically wins.
+- **The other is refused.** The runner doesn't sync it and logs
+  `another namespace of the same Environment already has a resource with this name`, naming the namespace that wins. It isn't
+  retried until it changes. Deleting a refused resource leaves the resource that won as it is, even one that pauses its sync.
+- **Deleting the winner hands the name over.** When you delete the resource that synced, the runner syncs the next one in its place.
+  If that one can't take over, for example because it's invalid or carries `testkube.io/no-gitops-sync`, the resource is deleted
+  from the Control Plane instead.
+- **A resource that synced first keeps its name until it's deleted.** When you start watching a namespace that holds an older
+  resource of the same name, the older one wins, but the resource that synced first still owns the Control Plane resource, so the
+  older one is refused with an ownership conflict. Delete the resource that synced first: the runner then deletes it from the
+  Control Plane and syncs the older one in its place.
+
+Resources of the same name in namespaces that sync into **different** Environments don't collide, except Boards: a Board belongs to
+the Organization, so the rule applies to Boards across every namespace the runner watches, and the Board that wins is still synced
+from its own namespace into its own Environment.
+
+:::tip
+Give the resources of each namespace names that are unique within the Environment, for example with a team prefix (`team-a-smoke`),
+so you never depend on which namespace wins.
+:::
+
+## GitOps Ownership per Namespace
+
+With several namespaces, the owner of a synced resource is the runner **and the namespace** it syncs the resource from. This
+applies to all the synced kinds, including the Control Plane resources, and works as follows:
+
+- **One runner can't overwrite its own resources from another namespace.** A resource the runner synced from `team-a` is refused
+  when the same runner tries to sync or delete it from `team-b`. The runner logs an ownership conflict naming the owning
+  namespace. This holds even with [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership) off, so two
+  namespaces never overwrite each other silently.
+- **Resources synced before keep working.** A resource synced before its namespace was recorded matches any namespace of its
+  runner, until the runner records the namespace on a later sync.
+- **Other runners follow the usual rules.** Between different runners, GitOps Resource Ownership and the `testkube.io/gitops-owner`
+  annotation work as described in [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership) and, for the
+  Control Plane resources, in [GitOps Ownership](/articles/control-plane-resources#gitops-ownership).
+
+The status of a synced resource shows its owner. For a Control Plane resource, `testkube get <kind> <name> -o yaml` exports the
+owning runner. The copy the runner syncs also carries the label `testkube.io/source-namespace` with the namespace it comes from.
+When you commit an exported manifest to Git, you can leave the label out: the runner sets it again on every sync.
+
+### Moving a Resource to Another Namespace of the Same Runner
+
+The `testkube.io/gitops-owner` annotation names a runner, not a namespace, so it can't move a resource between two namespaces of
+one runner. Move it in two steps instead:
+
+1. Remove the custom resource from the old namespace in Git, and let the runner sync. The runner deletes the resource from the
+   Control Plane.
+2. Add the custom resource to the new namespace in Git. The runner creates the resource again, owned from the new namespace.
+
+Between the two steps the resource is missing from the Control Plane. Deleting a Control Plane resource also removes what depends
+on it: a Board loses its favorites, for example, and an MCP server or Skill that AI Agents still use can't be deleted until Git
+also drops their links to it.
+
+To move a resource to a namespace of **another** runner, use the `testkube.io/gitops-owner` annotation as described in
+[Transferring Ownership to Another Runner](/articles/control-plane-resources#transferring-ownership-to-another-runner).
+
+## Moving from One Runner per Namespace to One Runner
+
+If you run one runner with the GitOps capability in each namespace, you can replace them with one runner that watches all those
+namespaces. Keep one of the old runners and widen it to every namespace, rather than installing a new one: the resources stay in
+the Control Plane while you switch, and the kept runner takes over the resources of the other namespaces as it syncs them.
+
+:::warning
+With `gitops.installCRD` on, the default, the `testkube-runner` chart installs the Testkube CRDs as part of its release. Uninstalling
+that release deletes the CRDs, and Kubernetes then deletes every Testkube custom resource in the cluster with them, in every
+namespace. A runner that still watches those namespaces then deletes the resources from the Control Plane too. Never uninstall the
+release that installed the CRDs. Find it with:
+
+```bash
+kubectl get crd testworkflows.testworkflows.testkube.io \
+  -o jsonpath='{.metadata.annotations.meta\.helm\.sh/release-name} {.metadata.annotations.meta\.helm\.sh/release-namespace}{"\n"}'
+```
+
+An empty result means the CRDs weren't installed by a runner release.
+:::
+
+1. **Check for same-name resources.** Runners that sync into one Environment already need unique names. If the kept runner maps
+   namespaces into one Environment that synced into different Environments before, check those too: it syncs only one resource of
+   each kind and name per Environment (see
+   [Resources with the Same Name in Several Namespaces](#resources-with-the-same-name-in-several-namespaces)).
+2. **Widen the kept runner.** Keep the runner whose release installed the CRDs, or any of them if none did. Upgrade its release
+   with `gitops.namespaces` listing the namespaces of all the old runners, mapped to the Environments they sync into (see
+   [Choosing the Namespaces](#choosing-the-namespaces)). Keep its other values, such as `gitops.installCRD`, as they are. When the
+   old runners sync into more than one Environment, give the kept runner access to each of them first and set
+   `runner.enabled: false`; it then only syncs, so run the workflows on other runners (see
+   [Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+3. **Move the ownership** of the other namespaces' resources, depending on
+   [GitOps Resource Ownership](/articles/gitops-overview#gitops-resource-ownership):
+   - **Off** (the default): there's nothing to do. The kept runner becomes the owner of each resource when it syncs it.
+   - **On**: the Control Plane keeps each resource with its old runner and refuses the kept runner's sync with an ownership
+     conflict. Move all the resources of the old runners to the kept runner with one call to the Control Plane API, as an
+     organization admin, for example with an [API Token](/articles/api-token-management) that has the admin role:
+
+     ```bash
+     curl -X POST \
+       "https://api.testkube.io/organizations/<organization-id>/runners/<kept-runner-id>/gitops-ownership-transfers" \
+       -H "Authorization: Bearer <api-token>" \
+       -H "Content-Type: application/json" \
+       -d '{"fromRunnerIds": ["<old-runner-id>", "<another-old-runner-id>"]}'
+     ```
+
+     On a self-hosted Control Plane, use the address of its API instead of `api.testkube.io`. The answer counts the resources
+     that moved and lists the Environments it searched, for example `{"transferred": 14, "environmentIds": ["<environment-id>"]}`.
+     What it moves and what it leaves:
+     - It moves every resource the old runners own in the Environments of the kept runner: TestWorkflows, TestWorkflow Templates,
+       TestTriggers, WorkflowTriggers, Webhooks and Webhook Templates, and the Skills, MCP servers, LLM providers and AI Agents.
+       Boards belong to the Organization, so it moves them wherever they are. Each resource keeps its namespace.
+     - A resource in an Environment the kept runner doesn't have access to keeps its owner, so give the kept runner access to
+       those Environments first (step 2).
+     - Give the runners by ID, not by name: a name is refused with the ID to use. You can name runners you already removed.
+     - Repeating the call moves nothing more, so you can run it again if it fails halfway.
+
+     The kept runner takes each resource over on its next sync, and the Control Plane refuses the old runners' syncs of it from
+     then on. To move single resources instead, set the `testkube.io/gitops-owner` annotation of each resource in Git to the ID of
+     the kept runner (see
+     [Transferring Ownership to Another Runner](/articles/control-plane-resources#transferring-ownership-to-another-runner)).
+
+4. **Uninstall the other runners.** With GitOps Resource Ownership off, do it right after step 2, so the old runners and the kept
+   one don't take the resources from each other on every sync. Their releases don't hold the CRDs (Helm refuses to install them a
+   second time), so uninstalling them leaves the custom resources in the cluster and the resources in the Control Plane as they
+   are. Then remove the old runners from the Control Plane, since uninstalling doesn't deregister them (see
+   [Multi-Agent Runner Helm Chart](/articles/multi-agent-runner-helm-chart)). Removing a runner doesn't delete the resources it
+   synced.
+
+## Running Workflows in Their Namespace
+
+When you set `gitops.namespaces` or `gitops.watchAllNamespaces`, the chart also makes the runner run a synced TestWorkflow in the
+namespace its custom resource comes from, when the runner is allowed to run executions there. Allow a namespace with
+`execution.additionalNamespaces` in the `testkube-runner` chart values. It's a map from namespace to the service account of its
+executions, not a list:
+
+```yaml
+gitops:
+  enabled: true
+  namespaces:
+    - testkube
+    - team-a
+    - team-b
+execution:
+  additionalNamespaces:
+    team-a:
+      serviceAccount:
+        autoCreate: true
+```
+
+With these values, a workflow from `team-a` runs in `team-a`. A workflow from `team-b`, where the runner may not run executions,
+runs in the runner's default execution namespace. `spec.job.namespace` on the workflow always takes precedence.
+
+This needs a runner with access to one Environment: a runner with several Environments only syncs (see
+[Syncing Namespaces into Other Environments](#syncing-namespaces-into-other-environments)).
+
+## Running More Than One Replica
+
+The runner elects a leader among its replicas, and only the leader syncs. The others wait, and one of them takes over within
+seconds when the leader stops, so you can run more than one replica, for example during a rolling upgrade. The leader holds a
+Kubernetes Lease named `testkube-controllers-<runner deployment name>` in the runner's namespace, which the chart grants it access
+to.
+
+## The Full `testkube` Chart
+
+The `gitops.namespaces` values are part of the `testkube-runner` chart. With the full `testkube` chart, set the
+`GITOPS_NAMESPACES` environment variable yourself, and give the API server's service account read access to the synced kinds in
+every namespace it watches:
+
+```yaml
+testkube-api:
+  next:
+    gitops:
+      syncKubernetesToCloud: true
+      syncControlPlaneResources: true
+  extraEnvVars:
+    - name: GITOPS_NAMESPACES
+      value: "testkube,team-a,team-b=<team-b-environment-id>"
+  additionalNamespaces:
+    - team-a
+    - team-b
+  rbac:
+    extraWatchedResources:
+      - apiGroups: ["testworkflows.testkube.io"]
+        resources:
+          ["testworkflows", "testworkflowtemplates", "workflowtriggers"]
+      - apiGroups: ["tests.testkube.io"]
+        resources: ["testtriggers"]
+      - apiGroups: ["executor.testkube.io"]
+        resources: ["webhooks", "webhooktemplates"]
+      - apiGroups: ["insights.testkube.io"]
+        resources: ["boards"]
+      - apiGroups: ["ai.testkube.io"]
+        resources: ["mcpservers", "llmproviders", "skills", "aiagents"]
+      - apiGroups: [""]
+        resources: ["configmaps"]
+```
+
+The watcher roles of the chart cover only the resources the event triggers watch, so `additionalNamespaces` alone isn't enough.
+`rbac.extraWatchedResources` adds the synced kinds to every watcher role the chart renders, including the Role it creates in each
+namespace of `additionalNamespaces`. Without read access to the six Testkube kinds in a namespace, the
+runner stops; without read access to a Control Plane resource kind, it skips that kind with a warning.
+
+## Troubleshooting
+
+| What you see                                                     | What to check                                                                                                                                            |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The runner exits at start-up                                     | The error in its log, see [Start-up Checks](#start-up-checks).                                                                                           |
+| A resource doesn't appear in the Control Plane                   | The runner's log for a name collision or an ownership conflict, see [Resources with the Same Name](#resources-with-the-same-name-in-several-namespaces). |
+| A resource appears in the wrong Environment                      | The Environment ID its namespace maps to. An unmapped namespace syncs into the runner's Environment.                                                     |
+| No Control Plane resources of one kind are synced                | The runner's log for a warning naming the kind and the namespace it can't read, and the Role in that namespace.                                          |
+| A Skill isn't synced, with an error about its ConfigMap          | That the ConfigMap is in the same namespace as the Skill or AI Agent.                                                                                    |
+| The runner stops shortly after start-up, with a cache sync error | Read access to the six Testkube kinds in every namespace it watches.                                                                                     |
