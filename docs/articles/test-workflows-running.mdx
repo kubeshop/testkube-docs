@@ -324,7 +324,7 @@ Silent Executions let you run Workflows and Tests without recording the executio
 generating metrics, triggering CDEvents or Webhooks, or affecting Workflow health.
 This is useful when you want to test or debug your pipelines without polluting analytics dashboards, reports, or automated signals.
 
-Silent Execution mode is available both in the Dashboard and CLI.
+Silent Execution mode is available in the Dashboard, the CLI and the [Testkube MCP Server](/articles/mcp-overview).
 
 > Note: Silent Executions are currently not support for nested Workflows which are run via `execute` command.
 
@@ -353,6 +353,18 @@ To execute a Workflow silently using the CLI, add the `--silent` flag:
 
 ```sh
 testkube run testworkflow my-k6-test --silent
+```
+
+### Running Silent Executions via MCP
+
+AI tools connected to the [Testkube MCP Server](/articles/mcp-overview) can run a Workflow silently
+by setting `silent` to `true` on the `run_workflow` tool:
+
+```json
+{
+  "workflowName": "my-k6-test",
+  "silent": true
+}
 ```
 
 ### Silent Workflows
