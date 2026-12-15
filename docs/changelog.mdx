@@ -14,19 +14,14 @@ This is the changelog for the Testkube Control Plane, latest releases are on top
 
 ## Release v2.17.0 (2026-12-15)
 
-> AI Agent steps inside Test Workflows, Quality Gates as Control Plane resources with manual checks and waivers, maintenance modes for the Control Plane and Runners, GitOps sync across several namespaces, and a rebuilt dashboard navigation.
+> AI Agents inside Test Workflows, Quality Gates, maintenance mode, and a new navigation.
 
 Control Plane is available in Helm chart `v2.340.0` and the Runner is available in Helm chart `v2.17.0`.
 
 ### Upgrade notes
 
-- The `drain` maintenance mode is now called `cordon`. There is no alias, so the Control Plane, the agent and the CLI refuse a `drain` value. Change every `MAINTENANCE_MODE` setting and Helm value before you upgrade.
-- Test Workflow expressions now use the usual operator precedence, with `&&` binding tighter than `||`. An expression that relied on the old behavior, such as `a || b && c`, changes meaning, so add parentheses before you upgrade.
-- Several expression functions were corrected: `len()` counts characters instead of bytes, `entries()` returns its entries sorted by key, `floor()`, `ceil()` and `round()` return integers unchanged, and `int()`, `json()` and expression printing keep every digit of a large number instead of switching to exponent form. A workflow that depended on the old results will see different values.
-- A leading minus now applies only to the operand that follows it, and a ternary nests in the `else` branch instead of applying to the whole condition.
-- Quality Loop no longer reads `.testkube/git-integration.yml`. Move what it held into the Quality Loop settings of the Environment.
-- Deleting a Resource Group now requires an Organization admin. Members with write access on the group keep managing its credentials.
-- Self-hosted: this release adds PostgreSQL migrations that rename the Quality Loop tables, drop the unused Inbox tables and resync the denormalized execution status. They run on startup.
+- Fixes to the expression language may affect workflows that relied on the previous behavior. See Fixes below.
+- Advanced Git Integrations no longer reads `.testkube/git-integration.yml`. Move what it held into environment settings.
 
 ### AI Agent steps in Test Workflows
 
@@ -39,12 +34,9 @@ Control Plane is available in Helm chart `v2.340.0` and the Runner is available 
 
 ### Quality Gates
 
-- **Quality Gates as Control Plane resources:** Quality Gates are declared as Control Plane resources, so they live alongside your other resources as code. [Read more](/articles/control-plane-resources)
-- **Sync Quality Gates from a GitOps runner:** A GitOps runner keeps the Quality Gates of an Environment in step with the manifests in your repository.
-- **Manual checks, holds and waivers:** A gate can wait on a manual check, be held, or be waived, and manual attestations are recorded and evaluated with the rest of the gate.
-- **Pass expressions:** A gate decides with an expression, evaluated against the execution, instead of a fixed condition.
-- **See the verdict and the decision behind it:** The gates list and the Evaluation Activity show each gate's recorded verdict, when it was reached and which decision produced it. Evaluations are created automatically from execution status, and each one keeps a snapshot of what it saw.
-- **Quality Gates over MCP:** MCP clients can read and act on Quality Gates.
+- **Quality gates** offer a unified policy for judging quality. Combine multiple test workflows, manual checks, and other evidence to make a final decision. [Read more](/articles/quality-gates)
+- Control quality gates from MCP, Dashboard, API, or CLI
+- Automatically evaluate quality gates when matching executions complete.
 
 ### Maintenance modes
 
@@ -75,7 +67,7 @@ Control Plane is available in Helm chart `v2.340.0` and the Runner is available 
 - **Silent runs over MCP:** The hosted `run_workflow` MCP tool takes a `silent` parameter, which keeps a run out of Insights, metrics, CDEvents, webhooks and workflow health. An execution's published output values are returned over MCP.
 - **Cron:** Workflows that use a changed template are rescheduled.
 
-### Quality Loop
+### Advanced Git Integrations
 
 - **Why no Test Workflow matched:** A pull request with no matching Test Workflow says why, instead of going quiet.
 - **Aborted reads as Aborted:** The pull request gate table shows aborted executions as Aborted.
@@ -86,9 +78,16 @@ Control Plane is available in Helm chart `v2.340.0` and the Runner is available 
 
 - Workflow concurrency is enforced on PostgreSQL, scheduler cleanup queries filter on the denormalized execution status, retention cleanup lists each Organization once, and the command palette opens on the first `⌘K`.
 
+### Fixes
+
+- Test Workflow expressions now use the usual operator precedence, with `&&` binding tighter than `||`. An expression that relied on the old behavior, such as `a || b && c`, changes meaning, so add parentheses before you upgrade.
+- Several expression functions were corrected: `len()` counts characters instead of bytes, `entries()` returns its entries sorted by key, `floor()`, `ceil()` and `round()` return integers unchanged, and `int()`, `json()` and expression printing keep every digit of a large number instead of switching to exponent form. A workflow that depended on the old results will see different values.
+- A leading minus now applies only to the operand that follows it, and a ternary nests in the `else` branch instead of applying to the whole condition.
+
 ### Security
 
 - Pending HIGH and CRITICAL CVEs are remediated in the Control Plane and the Runner, and the Alpine package minimums for openssh, git and libexpat are raised.
+- Deleting a Resource Group now requires an Organization admin. Members with write access on the group keep managing its credentials.
 
 ## Release v2.16.0 (2026-11-27)
 
