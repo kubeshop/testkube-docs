@@ -112,7 +112,7 @@ Follow these steps to create an Organization-scoped credential:
 Follow these steps to create an Environment-scoped credential:
 
 1. Click the Environment dropdown menu and select the **Environment settings** page.
-2. Select **Credentials (Variables & Secrets)** from the left sidenav menu.
+2. Select **Credentials** under **Environment settings** in the navigation on the left.
 3. Click **Add new variable** and create a credential with either **Plaintext**, **Encrypted**, or **Vault** type.
 4. After you have added all of your credentials, make sure to click the **Save** button!
 
