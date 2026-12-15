@@ -47,7 +47,7 @@ Access decides **who** may use an AI Agent. Visibility decides **whether the Env
 
 Every AI Agent is shown by default, so nothing changes until someone hides one.
 
-1. Open the Environment, then **AI Settings** → **AI Agents**.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**.
 2. Open the AI Agent.
 3. Turn **Show in this Environment** off to hide it, or on to show it again.
 
@@ -84,7 +84,7 @@ The two combine, and the narrower one wins: a member sees an AI Agent only when 
 
 ## Set access on an AI Agent
 
-1. Open the Environment, then **AI Settings** → **AI Agents**.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**.
 2. Open the AI Agent.
 3. In the **Access** card, choose **Public**, **Roles**, **Resource Groups**, or **Private**.
 4. For **Roles** or **Resource Groups**, pick at least one role or group.
