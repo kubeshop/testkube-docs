@@ -36,7 +36,7 @@ Testkube allows you to create Webhooks using the Dashboard as well as the CLI.
 
 ### Using the Testkube Dashboard
 
-Navigate to the Webhooks section and **Create a new webhook**. Provide a name and choose the **Resource Identifier** as test-type: curl-test which refers to the cURL test. For **Triggered events**,choose **end-testworkflow-success**.
+Open **Webhooks** under **Events & Triggers** and select **Create Webhook**. Provide a name and choose the **Resource Identifier** as test-type: curl-test which refers to the cURL test. For **Triggered events**,choose **end-testworkflow-success**.
 
 <Admonition type="tip" title="Failed Tests">
   If you want to be notified about failures as well, don't forget adding events
@@ -54,7 +54,7 @@ On the next screen, provide the Slack incoming webhook URL that you generated wh
 
 ![Slack Webhook 2](../img/slack-webhook-2.png)
 
-The last step is to configure the payload that will be sent to the Slack Webhook. After creating the webhook, you can navigate to **Integrations -> Webhooks** and click **Slack**. Navigate to the **Action** tab, and under **Custom Payload** add the following text:
+The last step is to configure the payload that will be sent to the Slack Webhook. After creating the webhook, you can navigate to **Events & Triggers -> Webhooks** and click **Slack**. Navigate to the **Action** tab, and under **Custom Payload** add the following text:
 
 ```json
 {

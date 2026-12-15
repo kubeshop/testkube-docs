@@ -14,7 +14,7 @@ Requires both the Control Plane and the Runner on version **2.13.1 or later**. O
 Available on Testkube Cloud and on-prem Control Plane. On-prem requires the GitHub integration enabled in the Helm chart and a GitHub App configured against the target organization. See [Using GitHub Apps with Testkube](/articles/github-actions#using-github-apps-with-testkube).
 :::
 
-![Integrations page listing a connected GitHub repository](../img/git-integration/overview.png)
+![GitHub Repositories page listing a connected GitHub repository](../img/git-integration/overview.png)
 
 ## What it does
 
@@ -40,9 +40,9 @@ Workflows that run can be:
 
 ## Installing the GitHub App
 
-On Testkube Cloud, open **Integrations > Git Integration** and click **Connect my first repository**. GitHub asks which organization and which repos the App may access.
+On Testkube Cloud, open **Events & Triggers > GitHub Repositories** and click **Connect my first repository to this Organization**. GitHub asks which organization and which repos the App may access.
 
-![Empty state on the GitHub Repositories tab with the "Connect my first repository" call to action](../img/git-integration/install-app-empty-state.png)
+![Empty state on the GitHub Repositories page with the "Connect my first repository to this Organization" call to action](../img/git-integration/install-app-empty-state.png)
 
 ![GitHub App installation screen with permissions and the repository access selector](../img/git-integration/github-app-install.png)
 
@@ -58,7 +58,7 @@ Required App permissions:
 
 ## Connecting a repository
 
-From the dashboard, open **Integrations > Git Integration > Connect repository**:
+From the dashboard, open **Events & Triggers > GitHub Repositories** and select **Add repository**:
 
 1. Pick the org and repo (only repos the App is installed on show up).
 2. Choose what runs against it:

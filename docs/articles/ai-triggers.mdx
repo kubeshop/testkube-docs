@@ -23,9 +23,9 @@ The resulting session appears in the AI Agent Chats list and can be monitored or
 
 ## Creating a Trigger
 
-Navigate to **Integrations → AI Triggers** in the Testkube Dashboard and click **Create new trigger** which will start a two-step wizard to configure the trigger.
+Navigate to **Events & Triggers → AI Agent triggers** in the Testkube Dashboard and click **Create AI Trigger** which will start a two-step wizard to configure the trigger.
 
-### Step 1 - Basic Configuration
+### Step 1 - Condition
 
 ![AI Triggers](images/create-ai-trigger-step-1.png)
 
@@ -79,7 +79,7 @@ selector will fire the trigger.
 of the same workflow. The first execution of a workflow is always considered a state change.
 :::
 
-### Step 2 - Agent, Prompt Template & API Token
+### Step 2 - Action
 
 ![AI Triggers](images/create-ai-trigger-step-2.png)
 
@@ -139,7 +139,7 @@ If the failure looks transient (flaky test, infrastructure issue), recommend a r
 
 This example sets up a trigger that automatically runs the **Troubleshoot** agent whenever a critical test workflow fails.
 
-1. Navigate to **Integrations → AI Triggers** and click **Create new trigger**
+1. Navigate to **Events & Triggers → AI Agent triggers** and click **Create AI Trigger**
 2. Configure:
    - **Name**: `analyze-critical-failures`
    - **AI Agent**: Select the **Troubleshoot** agent (or any failure analysis agent)
@@ -218,7 +218,7 @@ configuration.
 
 Create a trigger that listens for the scheduler workflow's completion:
 
-1. Navigate to **Integrations → AI Triggers** and click **Create new trigger**
+1. Navigate to **Events & Triggers → AI Agent triggers** and click **Create AI Trigger**
 2. Configure:
    - **Name**: `daily-health-audit` (or whatever describes the agent's task)
    - **AI Agent**: Select the agent you want to run on schedule (e.g. Environment Health Auditor)
@@ -289,7 +289,7 @@ spec:
 
 ### Viewing Triggers
 
-All triggers are listed at **Integrations → AI Triggers**. Each trigger card shows:
+All triggers are listed at **Events & Triggers → AI Agent triggers**. Each trigger card shows:
 
 - The trigger name and enabled/disabled status
 - The linked AI agent

@@ -16,7 +16,7 @@ For additional information, read [Webhooks](/articles/webhooks).
 
 ## Creating a New Webhook
 
-You can select **Add a new Webhook** to access the **Create a Webhook** modal.
+You can select **Create Webhook** to access the **Create a Webhook** modal.
 
 ### Webhook Condition
 

@@ -24,7 +24,7 @@ Testkube allows you to create Webhooks using the Dashboard as well as the CLI.
 
 We'll set up a webhook for Grafana using the dashboard. This webhook will trigger on the test-end-failure event and send the data to the Grafana webhook incident that we configured.
 
-Launch the Testkube dashboard, navigate to the Webhooks section and **Create a new webhook**. Provide a name and choose the **Resource Identifier** as **test-type: curl-test**, which refers to the cURL test. For **Triggered events**, choose **end-test-failed**.
+Launch the Testkube dashboard, open **Webhooks** under **Events & Triggers** and select **Create Webhook**. Provide a name and choose the **Resource Identifier** as **test-type: curl-test**, which refers to the cURL test. For **Triggered events**, choose **end-test-failed**.
 
 ![Grafana Webhook 1](../img/grafana-webhook-1.png)
 
