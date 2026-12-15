@@ -14,7 +14,7 @@ The [Testkube MCP Server](/articles/mcp-overview) offers the same tools whether 
 - `get_workflow_metrics` - Get workflow performance metrics
 - `create_workflow` - Create new workflow
 - `update_workflow` - Update existing workflow
-- `run_workflow` - Execute workflow
+- `run_workflow` - Execute workflow, optionally as a [silent execution](/articles/test-workflows-running#silent-executions)
 
 ## Workflow Template Management
 
