@@ -17,6 +17,8 @@ Workflows of the [ArgoCD](environment-provisioning-argocd) and [vCluster](enviro
 
 - An AI tool or agent that is connected to the Testkube MCP Server. See [Testkube MCP Server](/articles/mcp-overview)
   for the ways to connect one.
+- Testkube 2.17.0 or later, where the MCP Server returns the output values of an execution. Earlier versions leave them
+  out.
 - The Workflows and the ServiceAccount of the [Helm example](environment-provisioning-helm).
 
 The agent does not need access to the cluster. It only runs Workflows, which needs the Run role in the Testkube
@@ -75,12 +77,18 @@ the URL of the application:
 }
 ```
 
-`get_execution_info` returns the same `outputs` for an execution that has already finished.
+`get_execution_info` returns the same `outputs` for a single execution. `query_executions` does not return them.
 
 :::note
-Older versions of the Testkube MCP Server do not return `outputs`. If the result has none, upgrade the MCP Server, or
-let the agent build the URL from the name of the namespace.
+An execution can wait in the queue, and an AI tool can end a tool call that takes too long. The execution continues in
+that case. The agent should call `wait_for_executions` or `get_execution_info` again with the same ID, and not run the
+provisioning Workflow a second time.
 :::
+
+If the result of a passed execution has no `outputs`, check the version of the MCP Server. With the
+[CLI](/articles/mcp-cli) or [Docker](/articles/mcp-docker) it is the version of the CLI or the image. With the
+[hosted endpoint](/articles/mcp-hosted) it is the version of the Control Plane: a self-hosted one needs Helm chart
+2.340.0 or later.
 
 ### 3. Run tests against the environment
 
@@ -130,8 +138,8 @@ To test a change against a running copy of the application, use the Testkube MCP
 
 1. Run the `env-helm-provision` Workflow. Set its `namespace` config parameter to `env-agent-` followed by eight
    random lowercase letters or digits, and remember that name.
-2. Wait for the execution and read `outputs.url` from the result. If the execution failed, read its log, then go to
-   step 4.
+2. Wait for the execution and read `outputs.url` from the result. If the wait is interrupted, wait again for the same
+   execution ID. If the execution failed, read its log, then go to step 4.
 3. Run test Workflows with their `url` config parameter set to that URL, for example `env-smoke-test`. The URL only
    resolves inside the cluster, so do not call it from your own machine.
 4. When you are done, and also when you give up, run `env-helm-teardown` with the same `namespace`.

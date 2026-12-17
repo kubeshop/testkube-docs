@@ -30,12 +30,12 @@ The [Testkube MCP Server](/articles/mcp-overview) offers the same tools whether 
 ## Execution Management
 
 - `list_executions` - List workflow executions
-- `get_execution_info` - Get execution details
+- `get_execution_info` - Get execution details, including the [output values](/articles/test-workflows-execution-sharing#publishing-output-values) the execution published
 - `get_workflow_execution_metrics` - Get detailed resource consumption metrics for a specific execution
 - `get_workflow_resource_history` - Analyze resource consumption patterns across multiple executions (trends, outliers, statistics)
 - `fetch_execution_logs` - Get execution logs
 - `lookup_execution_id` - Resolve execution name to ID
-- `wait_for_executions` - Wait for executions to complete
+- `wait_for_executions` - Wait for executions to complete, and return their status and published output values
 - `abort_workflow_execution` - Cancel running execution
 - `update_execution_tags` - Update tags on an execution (replace semantics)
 
