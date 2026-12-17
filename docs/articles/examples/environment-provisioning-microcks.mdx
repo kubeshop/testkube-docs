@@ -185,7 +185,12 @@ spec:
                 requestBody:
                   content:
                     application/json:
-                      schema: {}
+                      schema:
+                        type: object
+                        required: [item]
+                        properties:
+                          item:
+                            type: string
                 responses:
                   "200":
                     description: The price of the item
@@ -219,7 +224,12 @@ spec:
                 requestBody:
                   content:
                     application/json:
-                      schema: {}
+                      schema:
+                        type: object
+                        required: [item]
+                        properties:
+                          item:
+                            type: string
                 responses:
                   "200":
                     description: The stock of the item
@@ -275,10 +285,14 @@ spec:
         image: curlimages/curl:8.11.1
         shell: |
           for api in Pricing Inventory; do
-            count=$(curl -sS --fail "http://{{ services.microcks.0.ip }}:8080/api/metrics/invocations/$api/1.0.0" \
-              | sed 's/.*"dailyCount":\([0-9]*\).*/\1/')
-            echo "$api mock: $count requests"
-            [ "$count" -gt 0 ]
+            for attempt in 1 2 3 4 5; do
+              count=$(curl -sS "http://{{ services.microcks.0.ip }}:8080/api/metrics/invocations/$api/1.0.0" \
+                | sed -n 's/.*"dailyCount":\([0-9]*\).*/\1/p')
+              [ "${count:-0}" -gt 0 ] && break
+              sleep 1
+            done
+            echo "$api mock: ${count:-0} requests"
+            [ "${count:-0}" -gt 0 ] || exit 1
           done
     - name: Tear down environment
       condition: always
@@ -306,7 +320,7 @@ spec:
   OpenAPI file, followed by the path of the operation. One instance serves the mocks of both APIs.
 - The `Check that the application called both mocks` step reads from Microcks how many requests each mock received
   today, and fails when a mock received none. A test that passes without the application calling a mocked service then
-  does not go unnoticed.
+  does not go unnoticed. Microcks updates the counts asynchronously, so the step tries up to five times.
 - The `Tear down environment` step has `condition: always`, so it also runs when a test or the check fails. It gets
   `provisioner: helm-microcks`, so its health record carries the same tag as the provisioning record of this example.
 
@@ -349,7 +363,12 @@ env-helm-teardown-12 • passed
 Microcks creates a mock only from named examples: it reads the `examples` property of a response, where each example
 has a name such as `list-price`, and ignores the single `example` property that the
 [Prism example](environment-provisioning-mocks) uses. Microcks still accepts a file without named examples, but answers
-the requests of an operation that has none with status 400.
+the requests of an operation that has none with status 400, or with status 404 when the path of the operation has
+parameters, such as `/items/{id}`.
+
+If you do not want to change the OpenAPI file, put the named examples in a separate
+[`APIExamples` file](https://microcks.io/documentation/references/examples/). Upload it after the OpenAPI file, with
+`mainArtifact=false` instead of `mainArtifact=true`.
 
 The operation of the `Pricing` API has one response example, so Microcks returns it for every request.
 
@@ -360,10 +379,50 @@ and looks up the result in `cases`: the item `decaf` gets the example `sold-out`
 the [OpenAPI conventions](https://microcks.io/documentation/references/artifacts/openapi-conventions/) and
 [dispatching](https://microcks.io/documentation/explanations/dispatching/) in the Microcks documentation.
 
+### Validating Requests
+
+The mocks of this example answer under `/rest/`, where Microcks does not check the body of a request. It serves every
+mock under `/rest-valid/` as well. There, it checks the JSON body against the schema in the OpenAPI file first, and
+answers a request that does not match with status 400 and the reason. For the `Inventory` API of this example, whose
+schema requires a string `item`:
+
+| Request body     | `/rest/Inventory/1.0.0/stock` | `/rest-valid/Inventory/1.0.0/stock`         |
+| ---------------- | ----------------------------- | ------------------------------------------- |
+| `{"item":"tea"}` | 200                           | 200                                         |
+| `{"item":3}`     | 200                           | 400, `[integer found, string expected]`     |
+| `{"quantity":1}` | 200                           | 400, `[required property 'item' not found]` |
+
+To let the mocks reject invalid requests of your application, replace `/rest/` with `/rest-valid/` in the URLs that
+the `Provision environment` step passes on.
+
+Microcks checks required query and header parameters under both paths, and answers with status 400 when one is
+missing. See [Applying constraints to mocks](https://microcks.io/documentation/guides/usage/mocks-constraints/) in the
+Microcks documentation.
+
 :::note
-Microcks does not check a request against the OpenAPI file before it answers, so a mock does not show that your
-application sends valid requests. Prism does, as the [Prism example](environment-provisioning-mocks) describes.
+`/rest-valid/` needs a `Content-Type` header: Microcks 1.16.0 answers a request without one with status 500, even when
+its body is valid. podinfo sends its requests without the header, so this example uses `/rest/`.
 :::
+
+## Debugging a Failed Test
+
+Microcks records how it selected the answer to each request. The records are gone when the execution ends, so read
+them in the composite Workflow. Add this step before the `Tear down environment` step to print them when a test fails:
+
+```yaml title="Step of the composite Workflow"
+- name: Show how the Inventory mock answered
+  condition: failed
+  run:
+    image: alpine/k8s:1.32.3
+    shell: |
+      curl -sS --fail-with-body -G "http://{{ services.microcks.0.ip }}:8080/api/traces/operations" \
+        --data-urlencode "serviceName=Inventory" --data-urlencode "operationName=POST /stock" \
+        | jq -c '.[][].events[] | select(.name == "dispatch_criteria_computed" or .name == "response_selected")
+            | [.attributes.data[] | if type == "object" then .key else . end]'
+```
+
+For each request, the step prints the dispatcher with the result of its rules (`dispatch.criteria`), and the name and
+the status of the example that Microcks returned (`response.name` and `response.status`).
 
 ## Running the Mocks as a Service
 
@@ -388,14 +447,19 @@ temporary namespace. Compared to a mock that is deployed into the environment, a
 Use Prism, as in [Provisioning an Environment with Mocked Services](environment-provisioning-mocks), when:
 
 - The application calls one service with an OpenAPI file, and a fixed answer for each operation is enough.
-- The mock should reject requests that do not match the OpenAPI file, so the tests also show that the application
-  sends valid requests.
-- The OpenAPI file has no named examples. Prism also uses a single `example`.
+- The OpenAPI file has no examples. Prism then creates an answer from the schema, or
+  [random data](https://github.com/stoplightio/prism/blob/master/docs/guides/01-mocking.md) with its `-d` argument.
+  Microcks needs named examples, in the OpenAPI file or in an `APIExamples` file.
 
 Use Microcks when:
 
 - The application calls several services. One instance mocks all of them.
 - The answers should depend on the request, as for the `Inventory` API of this example.
 - The Workflow should check that the application called the mocks.
-- Some of the services are not REST services. Microcks also mocks gRPC, GraphQL, SOAP and event-driven APIs, which
-  this example does not show.
+- The examples should live outside the OpenAPI file, in an `APIExamples` file.
+- The same OpenAPI files should also serve for contract tests against the real services, which Microcks can run as
+  well.
+- Some of the services are not REST services. Microcks also mocks gRPC, GraphQL, SOAP and event-driven APIs.
+
+This example does not show the last three. Both tools can reject requests that do not match the OpenAPI file: Prism
+always does, and Microcks does under [`/rest-valid/`](#validating-requests).
