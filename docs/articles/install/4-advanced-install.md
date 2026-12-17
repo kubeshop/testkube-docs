@@ -395,6 +395,8 @@ annotations:
   nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
 ```
 
+To use another controller, prefer the [Gateway API](./3-install-with-helm.md#gateway-api), which Testkube supports as of Testkube Enterprise `2.11.0` and recommends for new installations.
+
 To use your own ingress controller, reach out to our support team and we'll gladly investigate your ingress of choice. Alternatively, you can give it a try yourself by deploying Testkube and seeing whether gRPC and WebSockets are working properly.
 
 ### Contour Ingress Controller

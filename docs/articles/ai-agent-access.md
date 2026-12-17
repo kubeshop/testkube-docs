@@ -47,7 +47,7 @@ Access decides **who** may use an AI Agent. Visibility decides **whether the Env
 
 Every AI Agent is shown by default, so nothing changes until someone hides one.
 
-1. Open the Environment, then **AI Settings** → **AI Agents**.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**.
 2. Open the AI Agent.
 3. Turn **Show in this Environment** off to hide it, or on to show it again.
 
@@ -57,15 +57,16 @@ Hidden AI Agents stay in this list, dimmed and marked **Hidden**, so you can sho
 
 ### What hiding changes
 
-| Where                                      | A hidden AI Agent                                                                                                                               |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| AI Assist and the AI Agent picker in chats | Isn't listed, so no new chat can name it.                                                                                                       |
-| AI Analyze                                 | Isn't listed.                                                                                                                                   |
-| AI Agent Triggers                          | Can't be chosen for a new or edited trigger. A trigger that already points at it is skipped when it fires: nothing runs and no chat is created. |
-| Test Bundles                               | Can't be linked to a Test Bundle, and is left out of the AI Agents that new Test Bundles start with.                                            |
-| Pull and merge request analysis            | GitHub pull request analysis and GitLab merge request analysis refuse to run with it.                                                           |
-| Existing chats                             | Stay readable, and can be carried on.                                                                                                           |
-| The API                                    | Starting a chat, a trigger or a Test Bundle link with it is refused, so hiding also holds for callers that never see a picker.                  |
+| Where                                      | A hidden AI Agent                                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AI Assist and the AI Agent picker in chats | Isn't listed, so no new chat can name it.                                                                                                                                       |
+| AI Analyze                                 | Isn't listed.                                                                                                                                                                   |
+| AI Agent Triggers                          | Can't be chosen for a new or edited trigger. A trigger that already points at it is skipped when it fires: nothing runs and no chat is created.                                 |
+| Test Bundles                               | Can't be linked to a Test Bundle, and is left out of the AI Agents that new Test Bundles start with.                                                                            |
+| Pull and merge request analysis            | GitHub pull request analysis and GitLab merge request analysis refuse to run with it.                                                                                           |
+| Existing chats                             | Stay readable, and can be carried on.                                                                                                                                           |
+| The API                                    | Starting a chat, a trigger or a Test Bundle link with it is refused, so hiding also holds for callers that never see a picker.                                                  |
+| A2A                                        | Its Agent Card answers `404`, and a new chat is refused. Chats that already exist can be continued. See [A2A](/articles/a2a-authentication#which-ai-agents-a-caller-can-reach). |
 
 A refused request says which AI Agent is hidden, so the next step is to show it again or pick another one.
 
@@ -84,7 +85,7 @@ The two combine, and the narrower one wins: a member sees an AI Agent only when 
 
 ## Set access on an AI Agent
 
-1. Open the Environment, then **AI Settings** → **AI Agents**.
+1. Open the Environment, then **AI & Integrations** → **AI Agents**.
 2. Open the AI Agent.
 3. In the **Access** card, choose **Public**, **Roles**, **Resource Groups**, or **Private**.
 4. For **Roles** or **Resource Groups**, pick at least one role or group.

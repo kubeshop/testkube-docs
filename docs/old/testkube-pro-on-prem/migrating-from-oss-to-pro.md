@@ -3,7 +3,8 @@
 It is possible to deploy Testkube Pro On-Prem within the same k8s cluster where Testkube Core OSS is already running. To achieve this, you should install Testkube Pro On-Prem in a different namespace and connect Testkube Core OSS as an Agent.
 
 :::note
-Please note that your test executions will not be migrated to Testkube Pro On-Prem, only Test definitions.
+This page is outdated. `testkube pro connect` now migrates your Test Workflow execution history as well - see
+[Switching Between Testkube OSS and Pro Modes](/articles/install/oss-to-cloud) for the current instructions.
 :::
 
 ## License
@@ -40,7 +41,7 @@ If you decide to go with multiple-cluster installation, please ensure that you h
 ### Ingress
 
 To make a central Testkube Pro On-Prem cluster reachable for multiple Agents we need to expose [endpoints](https://docs.testkube.io/testkube-pro-on-prem/articles/usage-guide#domain) and create certificates.
-Testkube Pro On-Prem requires the NGINX Controller and it is the only supported Ingress Controller for now. By default, Testkube Pro On-Prem integrates with cert-manager. However, if you choose to use your own certificates, provide them as specified [here](https://docs.testkube.io/testkube-pro-on-prem/articles/usage-guide#tls).
+The steps below use the Nginx Controller. Testkube On-Prem also supports the [Gateway API](/articles/install/install-with-helm#gateway-api), which is recommended for new installations. By default, Testkube Pro On-Prem integrates with cert-manager. However, if you choose to use your own certificates, provide them as specified [here](https://docs.testkube.io/testkube-pro-on-prem/articles/usage-guide#tls).
 Create a `values.yaml` with your domain and certificate configuration. Additionally include a secretRef to the secret with the license that was created earlier:
 
 `values.yaml`

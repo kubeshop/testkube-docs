@@ -1,5 +1,5 @@
 ---
-description: Where Testkube fits in the software testing lifecycle (STLC), with the five steps of test execution it handles (define, trigger, scale, troubleshoot, analyze) and who is involved in each.
+description: Where Testkube fits in the software testing lifecycle (STLC), from creating tests with AI to the five steps of test execution it handles (define, trigger, scale, troubleshoot, analyze), and who is involved in each.
 ---
 
 # Testkube in the STLC
@@ -32,7 +32,9 @@ The [Software Testing Lifecycle (STLC)](https://www.geeksforgeeks.org/software-t
 
 ## Testkube for Test Execution
 
-Testkube focuses entirely on the **Test Execution** phase of the STLC, while integrating with tools involved in the other phases as needed. It breaks down Test Execution into the following five key steps:
+Testkube centers on the **Test Execution** phase of the STLC, and integrates with the tools involved in the other phases as needed. It also helps with **Test Case Development**: [AI Test Creation](/articles/ai-test-creation-getting-started) writes tests from a description in plain language and runs them in your environment.
+
+Testkube breaks down Test Execution into the following five key steps:
 
 ### Five Steps in Test Execution
 

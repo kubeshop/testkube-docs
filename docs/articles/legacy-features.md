@@ -2,10 +2,6 @@
 
 This section contains the old documentation for deprecated/legacy Testkube functionality.
 
-:::warning
-Legacy functionality described in this document will be EOL and removed from Testkube by the end of 2025.
-:::
-
 :::danger
 Legacy functionality **has been deprecated and removed** from Testkube as of the December 2025 release - [Read More](/articles/legacy-deprecation).
 :::

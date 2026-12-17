@@ -743,6 +743,11 @@ const sidebars = {
               label: "Status Pages",
               id: "articles/status-pages",
             },
+            {
+              type: "doc",
+              label: "Quality Gates",
+              id: "articles/quality-gates",
+            },
           ],
         },
         {
@@ -794,6 +799,11 @@ const sidebars = {
               type: "doc",
               label: "Credential Management",
               id: "articles/credential-management",
+            },
+            {
+              type: "doc",
+              label: "Maintenance Modes",
+              id: "articles/maintenance-modes",
             },
           ],
         },
@@ -1038,6 +1048,42 @@ const sidebars = {
               ],
             },
             {
+              type: "category",
+              label: "Testkube A2A Server",
+              items: [
+                {
+                  type: "doc",
+                  label: "Overview",
+                  id: "articles/a2a-overview",
+                },
+                {
+                  type: "doc",
+                  label: "Enabling A2A",
+                  id: "articles/a2a-enabling",
+                },
+                {
+                  type: "doc",
+                  label: "Authentication & Access",
+                  id: "articles/a2a-authentication",
+                },
+                {
+                  type: "doc",
+                  label: "Turns & Tasks",
+                  id: "articles/a2a-turns",
+                },
+                {
+                  type: "doc",
+                  label: "Test Creation over A2A",
+                  id: "articles/a2a-test-creation",
+                },
+                {
+                  type: "doc",
+                  label: "Troubleshooting",
+                  id: "articles/a2a-troubleshooting",
+                },
+              ],
+            },
+            {
               type: "doc",
               label: "Testkube Skills",
               id: "articles/testkube-skills",
@@ -1073,6 +1119,11 @@ const sidebars = {
               type: "doc",
               label: "GitOps with Testkube",
               id: "articles/gitops-overview",
+            },
+            {
+              type: "doc",
+              label: "Syncing Several Namespaces",
+              id: "articles/gitops-multiple-namespaces",
             },
             {
               type: "doc",
@@ -1478,6 +1529,18 @@ const sidebars = {
               type: "doc",
               label: "vCluster",
               id: "articles/examples/environment-provisioning-vcluster",
+              className: "sidebar-commercial-category",
+            },
+            {
+              type: "doc",
+              label: "Mocked Services (Prism)",
+              id: "articles/examples/environment-provisioning-mocks",
+              className: "sidebar-commercial-category",
+            },
+            {
+              type: "doc",
+              label: "Mocked Services (Microcks)",
+              id: "articles/examples/environment-provisioning-microcks",
               className: "sidebar-commercial-category",
             },
             {

@@ -4,8 +4,13 @@ description: What the open source Standalone Runner does without a Control Plane
 
 # Testkube Open Source
 
-The Testkube Runner is 100% Open Source and can be [deployed in standalone mode](install/standalone-agent) without being connected
-to the commercial Control Plane.
+The Testkube Runner is 100% Open Source. [Deployed in standalone mode](install/standalone-agent), without the commercial
+Control Plane, it runs any test from any testing tool as a Test Workflow inside your own cluster, reacts to Kubernetes
+events, and collects the logs and artifacts of every execution.
+
+When testing scales beyond one cluster or one team, keep the Runner you already run and add the Control Plane: it brings
+the Dashboard, multi-cluster and parallel execution, Insights, access control and Testkube AI, with nothing to rewrite -
+see [Migrating from OSS to Commercial](#migrating-from-oss-to-commercial).
 
 You can interact with the Standalone Runner through the [Testkube CLI](install/cli) or directly via the [Runner API](/openapi/overview#agent-api).
 

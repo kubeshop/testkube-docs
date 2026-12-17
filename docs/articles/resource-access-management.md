@@ -8,11 +8,13 @@ Testkube provides a flexible access-control mechanism to help you enforce how me
 access to Environments and their Resources (Workflows, Workflow Templates, Triggers and Webhooks).
 
 :::info
-Testkube enforces resource access described in this document in the Control Plane, meaning that it is possible
-to bypass these controls by directly interacting with Testkube resources in your cluster(s) using kubectl or
-similar tooling.
+Testkube enforces the resource access described in this document in the Control Plane. As of Testkube v2.7 the Control Plane
+is also where Testkube Resources are stored, so changing a resource in a cluster with kubectl or similar tooling no longer
+bypasses these controls - [Read More](/articles/testkube-resource-management).
 
-More rigorous RBAC functionality enforced across the entire Testkube stack is on the roadmap.
+Two cases remain where cluster access can change Testkube Resources: an Environment running a pre-v2.7 Runner that has not been
+migrated, and a cluster where a [Runner with the GitOps capability](/articles/agents-overview#gitops-agents) syncs custom
+resources into the Control Plane. Restrict access to those clusters with Kubernetes RBAC.
 :::
 
 ## Organization Members and Teams

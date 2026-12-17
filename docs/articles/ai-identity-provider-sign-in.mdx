@@ -23,7 +23,7 @@ Setting this up takes two different people, and the split is the point of this p
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Identity admin**              | Registers Testkube at your identity provider, trusts Testkube's Dex as a token issuer, decides how a Testkube subject maps to one of your users, and gives the agent a principal of its own. |
 | **Testkube organization admin** | Enters the relationship under **Organization Management → AI & Governance → Identity provider**, and sets one audience per MCP Server.                                                       |
-| **Testkube environment admin**  | Optional. Declares a different provider for one Environment, under its **AI Settings, Identity provider**, when that Environment should not exchange at the organization's.                  |
+| **Testkube environment admin**  | Optional. Declares a different provider for one Environment, under its **AI & Integrations** → **Identity provider**, when that Environment should not exchange at the organization's.       |
 | **Platform or QA engineer**     | Picks this sign-in on the AI Agent's MCP Server, once the two above are done.                                                                                                                |
 
 ## Which MCP Servers this is for
@@ -158,7 +158,7 @@ provider rather than at the organization's. Nothing else about the exchange chan
 separate providers for production and development need: one relationship for the whole
 organization would mint both environments' tokens from the same client id and the same secret.
 
-An environment admin declares it under that Environment's **AI Settings, Identity provider**.
+An environment admin declares it under that Environment's **AI & Integrations** → **Identity provider**.
 Until one is declared there, the page shows what the Environment inherits, marked **Resolved
 from: The organization**, so which provider answers is visible before anybody changes it.
 Audiences are set per MCP Server and MCP Servers belong to an Environment, so an Environment with
@@ -179,7 +179,7 @@ anything else, and AI Agents then report that no identity provider is set up.
    described below. Select **Test connection**: it asks your provider for a token as Testkube's
    own account, so a wrong secret or an unreachable endpoint shows up here rather than in
    somebody's chat. To give one Environment a provider of its own, do the same under that
-   Environment's **AI Settings, Identity provider**.
+   Environment's **AI & Integrations** → **Identity provider**.
 3. **On the AI Agent**, set the MCP Server's **Sign-in** to **Through the identity provider**.
 
 ### The form

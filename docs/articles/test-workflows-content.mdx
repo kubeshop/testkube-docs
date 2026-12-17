@@ -66,13 +66,14 @@ spec:
 
 ### Shared Directory Between Executions
 
-:::info
+:::tip
 
-We are planning to prepare a built-in caching mechanism that will allow you to share data more easily.
+To reuse dependency directories between executions, such as an npm, Maven or Go module cache, use the built-in step-level
+`cache` block. It restores the directories before a step and saves them after it passes, on any node - [Read More](/articles/test-workflows-dependency-cache).
 
 :::
 
-If you want to cache some data between executions, i.e., to speed up execution, you may consider mounting [**Host's file system**](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath) with `hostPath`.
+For other data that you want to share between executions, you may consider mounting [**Host's file system**](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath) with `hostPath`.
 
 ```yaml
 spec:
@@ -94,8 +95,9 @@ This way, you will have a cache for each execution of the Test Workflow on the s
 
 :::tip
 
-If you want to cache data across multiple nodes, you may consider:
+If you want to share data across multiple nodes, you may consider:
 
+- using [**Dependency Caching**](/articles/test-workflows-dependency-cache), when the data is a directory of dependencies,
 - using an Object Storage API like [**Minio**](https://min.io/), [**AWS S3**](https://aws.amazon.com/s3/) or [**GCP Cloud Storage**](https://cloud.google.com/storage),
   and save/read files using it, or
 - creating a [**Persistent Volume**](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) and attaching it with `pod.volumes` and `container.volumeMounts`.

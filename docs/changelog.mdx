@@ -12,6 +12,83 @@ This is the changelog for the Testkube Control Plane, latest releases are on top
 - **Doc updates** focus on major changes to the documentation
   :::
 
+## Release v2.17.0 (2026-12-15)
+
+> AI Agents inside Test Workflows, Quality Gates, maintenance mode, and a new navigation.
+
+Control Plane is available in Helm chart `v2.340.0` and the Runner is available in Helm chart `v2.17.0`.
+
+### Upgrade notes
+
+- Fixes to the expression language may affect workflows that relied on the previous behavior. See Fixes below.
+- Advanced Git Integrations no longer reads `.testkube/git-integration.yml`. Move what it held into environment settings.
+
+### AI Agent steps in Test Workflows
+
+- **Run an AI Agent as a step:** A Test Workflow step can now hand work to an AI Agent, which runs its turns against the Control Plane over gRPC and takes part in the execution like any other step.
+- **Declare the outputs a step must give:** An agent step names the outputs its AI Agent has to return, and the step fails when the AI Agent does not give them. The AI Agent reads the step's outputs through a tool of its own, and can write files that the step then takes.
+- **Model, reasoning effort and tool approvals per step:** Each agent step sets its own model and reasoning effort, and approves the tools it lists for the length of its turn only. A step whose model or reasoning effort the AI service cannot apply fails instead of running with something else.
+- **Token accounting:** The AI tokens and the duration of each agent step turn are served to the dashboard and shown in the execution view. The agent steps of one execution count within one AI session window, and a turn that a token limit stops fails the step.
+- **Checked before the run starts:** An execution fails before it starts when one of its agent steps cannot run, including the agent steps of a parallel step, which are checked before its workers start.
+- **Audited:** Every tool an agent step calls is recorded with the execution as the subject, not the person who started it.
+
+### Quality Gates
+
+- **Quality gates** offer a unified policy for judging quality. Combine multiple test workflows, manual checks, and other evidence to make a final decision. [Read more](/articles/quality-gates)
+- Control quality gates from MCP, Dashboard, API, or CLI
+- Automatically evaluate quality gates when matching executions complete.
+
+### Maintenance modes
+
+- **Put the Control Plane or a Runner into maintenance:** A maintenance mode holds back new executions, cron and queue expiry, gates the HTTP API to read-only and gates the agent gRPC surface, so you can upgrade or move an install without losing work. [Read more](/articles/maintenance-modes)
+- **Set and read it from the CLI:** `testkube` sets and shows the maintenance mode of the Control Plane and of each Runner, and the Helm charts carry the setting.
+
+### GitOps
+
+- **Sync several namespaces with one runner:** A GitOps runner watches every namespace in `GITOPS_NAMESPACES`, with leader election, and syncs each one into its Environment. [Read more](/articles/gitops-multiple-namespaces)
+- **Ownership keyed by runner and namespace:** Control Plane resources record which runner and which namespace own them, so two runners syncing different namespaces no longer fight over the same resource.
+- **Transfer ownership in bulk:** GitOps ownership moves from one runner to another in bulk, and the `gitops-owner` annotation says when ownership transfers. [Read more](/articles/gitops-overview)
+- **Run a workflow in its source namespace:** A Test Workflow runs in the namespace it came from when the Runner allows it, and a config expression in `job.namespace` is resolved.
+
+### Dashboard
+
+- **One navigation menu:** The navbar is now a single menu with slide-in section panels, and it is on for everyone. The old side menu, the per-section navigation and the experiment behind them are gone.
+- **Preview artifacts in place:** Text, HTML, image and video artifacts open in the dashboard instead of downloading.
+- **See retry attempts:** The execution view and the overview diagram show the retry attempts of a step.
+- **Year in review:** Insights has a year in review page.
+- **Clearer destructive actions:** Delete, Remove and Disconnect read in the danger color, the confirmation dialogs say what each delete removes, and failed saves, bulk deletes and limit errors are reported once in a single place.
+
+### Test Workflows and Runners
+
+- **Retry an execution lost to infrastructure:** An execution that infrastructure lost is retried rather than left failed, and pod and job watchers recover from a rejected `resourceVersion`.
+- **Multi-key matrices:** A matrix with several keys no longer repeats or skips combinations.
+- **Agents spread across replicas:** Agent gRPC streams balance across Control Plane replicas instead of pinning to one.
+- **Federated identity in expressions:** `identity_token()` returns a token for federated cloud identity, and the Control Plane reports the identity provider traits and the level an exchange used.
+- **Silent runs over MCP:** The hosted `run_workflow` MCP tool takes a `silent` parameter, which keeps a run out of Insights, metrics, CDEvents, webhooks and workflow health. An execution's published output values are returned over MCP.
+- **Cron:** Workflows that use a changed template are rescheduled.
+
+### Advanced Git Integrations
+
+- **Why no Test Workflow matched:** A pull request with no matching Test Workflow says why, instead of going quiet.
+- **Aborted reads as Aborted:** The pull request gate table shows aborted executions as Aborted.
+- **Steadier events:** A GitHub event whose commit is no longer the pull request head is skipped, a superseded event is marked skipped before it is cancelled, a failed analysis turn applies only to its own run, and analysis that cannot start fails at once.
+- **Evidence in the summary:** The summary agent gets the log excerpt and shows its evidence.
+
+### Performance
+
+- Workflow concurrency is enforced on PostgreSQL, scheduler cleanup queries filter on the denormalized execution status, retention cleanup lists each Organization once, and the command palette opens on the first `⌘K`.
+
+### Fixes
+
+- Test Workflow expressions now use the usual operator precedence, with `&&` binding tighter than `||`. An expression that relied on the old behavior, such as `a || b && c`, changes meaning, so add parentheses before you upgrade.
+- Several expression functions were corrected: `len()` counts characters instead of bytes, `entries()` returns its entries sorted by key, `floor()`, `ceil()` and `round()` return integers unchanged, and `int()`, `json()` and expression printing keep every digit of a large number instead of switching to exponent form. A workflow that depended on the old results will see different values.
+- A leading minus now applies only to the operand that follows it, and a ternary nests in the `else` branch instead of applying to the whole condition.
+
+### Security
+
+- Pending HIGH and CRITICAL CVEs are remediated in the Control Plane and the Runner, and the Alpine package minimums for openssh, git and libexpat are raised.
+- Deleting a Resource Group now requires an Organization admin. Members with write access on the group keep managing its credentials.
+
 ## Release v2.16.0 (2026-11-27)
 
 > Skills for AI Agents and Test Bundles, evals and an audit trail for AI Agents, A2A access, the Advanced GitLab Integration, Control Plane resources as code, and more ways to group and filter Insights.
@@ -41,9 +118,9 @@ Control Plane is available in Helm chart `v2.339.0` and the Runner is available 
 
 ### A2A
 
-- **AI Agents over A2A:** Other agents can chat with an AI Agent over the Agent2Agent (A2A) protocol: send it a message, stream the answer, and follow or cancel its tasks. Turn A2A on for the organization in **Product Features**, then for each AI Agent in its **A2A** section, which shows the AI Agent's A2A URL. Chats started over A2A carry an **A2A** tag. A2A is off by default and needs PostgreSQL; on self-hosted installs, enable it with `testkube-cloud-api.api.features.a2aEnabled`.
-- **AI Test Creation over A2A:** Ask AI Test Creation to write tests from another agent. Name a Test Bundle or a repository, and Testkube writes and runs the tests and returns the Execution, with links to it and the chat. Questions go back to the caller; approvals and credential requests link to the dashboard. Creating a Test Bundle needs the Write role.
-- **Sign in with OAuth:** A2A clients can now sign in with OAuth, as MCP clients already can. A new consent page in the dashboard lets the person approve the client and pick the Organization, and every call then runs as that person, in that Organization only.
+- **AI Agents over A2A:** Other agents can chat with an AI Agent over the Agent2Agent (A2A) protocol: send it a message, stream the answer, and follow or cancel its tasks. Turn A2A on for the organization in **Product Features**, then for each AI Agent in its **A2A** section, which shows the AI Agent's A2A URL. Chats started over A2A carry an **A2A** tag. A2A is off by default and needs PostgreSQL; on self-hosted installs, enable it with `testkube-cloud-api.api.features.a2aEnabled`. [Read more](/articles/a2a-overview).
+- **AI Test Creation over A2A:** Ask AI Test Creation to write tests from another agent. Name a Test Bundle or a repository, and Testkube writes and runs the tests and returns the Execution, with links to it and the chat. Questions go back to the caller; approvals and credential requests link to the dashboard. Creating a Test Bundle needs the Write role. [Read more](/articles/a2a-test-creation).
+- **Sign in with OAuth:** A2A clients can now sign in with OAuth, as MCP clients already can. A new consent page in the dashboard lets the person approve the client and pick the Organization, and every call then runs as that person, in that Organization only. [Read more](/articles/a2a-authentication#oauth-sign-in).
 
 ### Advanced GitLab Integration
 

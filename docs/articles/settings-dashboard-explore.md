@@ -18,6 +18,6 @@ For additional information, read [Organization Management](/articles/organizatio
 ## Environment Settings
 
 You must have an **Owner**, **Admin**, or **Editor (Write)** role to adjust this setting – configuring **Environment Settings** by first selecting this option from the **Environment** drop-down list box
-or selecting **Settings** from the left navigation pane. For additional information, read [Environment Management](../articles/environment-management.md) and [Resource Access Management](../articles/resource-access-management.md).
+or opening **Environment settings** in the navigation on the left. For additional information, read [Environment Management](../articles/environment-management.md) and [Resource Access Management](../articles/resource-access-management.md).
 
 ![Environment Settings](../articles/images/testkube-dashboard-global-settings-environment.png)

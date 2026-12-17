@@ -8,8 +8,7 @@ An Istio mesh can be configured in several ways.
 
 Traffic can be routed to the proxy by using either the `istio-init` container,
 the [CNI plugin](https://istio.io/latest/docs/setup/additional-setup/cni/), or
-[ambient mode](https://istio.io/latest/blog/2022/introducing-ambient-mesh/)
-(currently in [beta](https://istio.io/latest/blog/2024/ambient-reaches-beta/)).
+[ambient mode](https://istio.io/latest/docs/ambient/overview/).
 In ambient mode, the proxy can run as a separate pod, but in the other modes, it
 runs as a sidecar container.
 

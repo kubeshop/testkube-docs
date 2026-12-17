@@ -13,24 +13,24 @@ These seats are not the [full and read-only member seats](/articles/member-manag
 
 ## Where to look
 
-| What you want                                     | Where it is                                                                                                                   |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Who has a test creation seat                      | Organization Management → **Members**. The **Test creation** column is a check or a dash                                      |
-| Grant or remove one person's seat                 | Open that member. **Test creation** is a switch                                                                               |
-| Grant or remove seats for the whole organization  | Environment → **AI Settings** → **Test Creation Seats**. Only people who can manage members see this tab                      |
-| How many sessions the chat you have open has used | The ring next to the chat input. Hover it for the period total                                                                |
-| Sessions, MCP calls, and seat count for the plan  | Organization Management → **Usage & Billing** (labeled **Usage** on a self-hosted control plane)                              |
-| The same meters, next to agents and models        | Environment → **AI Settings** → **Usage**. It shows AI token usage, plus the plan meters when the plan includes the AI add-on |
-| AI tokens used, by AI Agent, Member or model      | The **AI Token Usage** chart on **Usage & Billing**, or on **AI Settings** → **Usage** for one Environment                    |
-| How close a chat is to a token limit              | The ring next to the chat input. Hover it for the chat's tokens and the limit hit first                                       |
+| What you want                                     | Where it is                                                                                                                         |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Who has a test creation seat                      | Organization Management → **Members**. The **Test creation** column is a check or a dash                                            |
+| Grant or remove one person's seat                 | Open that member. **Test creation** is a switch                                                                                     |
+| Grant or remove seats for the whole organization  | Environment → **AI & Integrations** → **Test Creation Seats**. Only people who can manage members see this page                     |
+| How many sessions the chat you have open has used | The ring next to the chat input. Hover it for the period total                                                                      |
+| Sessions, MCP calls, and seat count for the plan  | Organization Management → **Usage & Billing** (labeled **Usage** on a self-hosted control plane)                                    |
+| The same meters, next to agents and models        | Environment → **AI & Integrations** → **Usage**. It shows AI token usage, plus the plan meters when the plan includes the AI add-on |
+| AI tokens used, by AI Agent, Member or model      | The **AI Token Usage** chart on **Usage & Billing**, or on **AI & Integrations** → **Usage** for one Environment                    |
+| How close a chat is to a token limit              | The ring next to the chat input. Hover it for the chat's tokens and the limit hit first                                             |
 
 The plan totals, including the AI usage block, are on **Usage & Billing**:
 
 ![AI usage on the organization Usage page](./images/ai-usage-card.png)
 
-The same AI usage block is on **AI Settings** → **Usage**:
+The same AI usage block is on **AI & Integrations** → **Usage**:
 
-![AI usage on the AI Settings Usage tab](./images/ai-settings-usage.png)
+![AI usage on the Usage page](./images/ai-settings-usage.png)
 
 ## Test creation seats
 
@@ -49,9 +49,9 @@ One person holds one seat. The pool is shared by every organization on the plan.
 - People who can manage members can change someone else's seat.
 - An owner can change their own seat. An admin cannot.
 - When the organization is managed by an identity provider through SCIM, the switch stays disabled. The identity provider owns the change.
-- The **Test Creation Seats** tab is hidden from people who cannot manage members.
+- The **Test Creation Seats** page is hidden from people who cannot manage members.
 
-![Test Creation Seats tab](./images/ai-usage-seats-tab.png)
+![Test Creation Seats page](./images/ai-usage-seats-tab.png)
 
 ### Cooldown
 
@@ -100,9 +100,9 @@ Tokens count from every chat, AI Trigger run and GitHub PR analysis. Some AI wor
 
 ### One Environment
 
-Environment → **AI Settings** → **Usage** shows the same chart for that Environment only, under the Environment's token limit. The Environment filter and the Environment split aren't there. Anyone with a role in that Environment, including Read, sees everyone's usage there. People without a role see a message asking them to request one from an Environment admin.
+Environment → **AI & Integrations** → **Usage** shows the same chart for that Environment only, under the Environment's token limit. The Environment filter and the Environment split aren't there. Anyone with a role in that Environment, including Read, sees everyone's usage there. People without a role see a message asking them to request one from an Environment admin.
 
-![AI Settings Usage tab with the Environment's token limit and token usage](./images/ai-token-usage-environment.png)
+![Usage page with the Environment's token limit and token usage](./images/ai-token-usage-environment.png)
 
 ## The usage ring and token limits
 

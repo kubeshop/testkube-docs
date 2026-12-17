@@ -1,5 +1,5 @@
 ---
-description: Tour of the Testkube Dashboard home page, covering the Organization and Environment selectors, the left navigation pane, Workflow Insights and Recent Executions.
+description: Tour of the Testkube Dashboard home page, covering the Organization and Environment selectors, the navigation on the left, Workflow Insights and Recent Executions.
 ---
 
 # Testkube Dashboard
@@ -16,22 +16,29 @@ read [Production Installations](/articles/install/install-with-helm).
 **Testkube Sandbox** appears in the **Organization** and **Environment** drop-down list boxes near the dashboard (top left)
 when you are in the [Testkube Sandbox](/articles/environment-management#testkube-sandbox-environment) environment. When you are not in this environment, these fields display and list your
 company-related **Organization** and **Environment**, respectively. You can select the arrows associated
-with each to view a list of options, allowing you to change these selections. [Insights](/articles/test-insights) and
-[See all insights](/articles/test-insights) launch you to visual analytics specific to system performance and test results.
+with each to view a list of options, allowing you to change these selections. **Insights** in the navigation opens
+[visual analytics](/articles/test-insights) specific to system performance and test results.
 
 :::info
 For additional information on how to manage your Testkube instance, read [Organizations](/articles/organization-management) and [Environments](/articles/environment-management).
 :::
 
-The left navigation pane contains:
+The navigation on the left contains:
 
-- [Home](/articles/testkube-dashboard-explore)
-- [Workflows](/articles/testkube-dashboard-workflows-overview)
+- [Overview](/articles/testkube-dashboard-explore)
+- [Chats](/articles/using-ai-agents)
 - [Executions](../articles/testkube-dashboard-executions.md)
 - [Insights](/articles/test-insights)
-- [Integrations](/articles/integrations-dashboard-explore)
+- [Test Catalog](/articles/ai-test-creation-getting-started)
+- [Test Workflows](/articles/testkube-dashboard-workflows-overview), with **Test Workflow Templates** inside it
+- **Quality Gates**
+- [Events & Triggers](/articles/integrations-dashboard-explore)
+- [AI & Integrations](/articles/testkube-ai-overview)
 - [Status Page](/articles/status-pages)
-- [Settings](/articles/settings-dashboard-explore)
+- [Environment settings](/articles/settings-dashboard-explore)
+
+Items for features that are off in your Organization or Environment, such as Chats, Test Catalog or Quality Gates, are
+hidden. **Status Page** appears once a Status Page is published.
 
 ## Environment Overview
 
