@@ -191,7 +191,7 @@ So, for untrusted revisions reaching a cache without the namespace split: **do n
 
 ### Invalidating a Key
 
-An entry is immutable for its lifetime: once a key holds something, that is what every later run restores, and no rerun can replace it. "For its lifetime" is the operative phrase — entries expire after a day by default, after which the key is free again — but waiting on that is not a workflow. When you change _what_ a step caches without changing the inputs the key hashes, add a version segment and bump it:
+An entry is immutable for its lifetime: once a key holds something, that is what every later run restores, and no rerun can replace it. "For its lifetime" is the operative phrase — entries expire after a few days by default (see [Configuration](#configuration)), after which the key is free again — but waiting on that is not a workflow. When you change _what_ a step caches without changing the inputs the key hashes, add a version segment and bump it:
 
 ```yaml
 key: 'npm-v2-{{ hash_files("package-lock.json") }}'
@@ -324,6 +324,8 @@ Testkube refuses to store an archive with no entries for this reason, logging `c
 
 Caching needs nothing configured to work — a workflow with a `cache` block caches. These settings govern how long entries survive and where they live, and they are set on the control plane rather than in a workflow.
 
+Which settings apply depends on where the cache is stored. An agent connected to a Testkube Control Plane stores caches in the Control Plane's storage, and only `cacheRetentionDays` applies — see [With a Control Plane](#with-a-control-plane). The settings below apply to a standalone agent, which stores caches in its own bucket.
+
 | Helm value                             | Environment variable       | Chart default        | Description                                                                                                                          |
 | -------------------------------------- | -------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `testkube-api.storage.cacheExpiration` | `STORAGE_CACHE_EXPIRATION` | `1`                  | Days a cache entry survives. `0` disables expiry and leaves entries to `expiration`.                                                 |
@@ -363,6 +365,26 @@ Testkube reads the bucket's existing lifecycle before applying its own rules and
 If that existing configuration cannot be read, Testkube writes nothing and logs an error rather than replacing what it could not see. Caches then simply are not expired, which is recoverable; a bucket whose retention silently changed is not.
 
 Reading it needs a permission that earlier versions did not: `s3:GetLifecycleConfiguration` on S3 and MinIO, `storage.buckets.get` on GCS. Both S3 actions are bucket-scoped, so a policy whose `Resource` is only `arn:aws:s3:::your-bucket/*` does not carry them however permissive its object actions are. Note also that `cacheExpiration` defaults to `1`, so the lifecycle is read and written on every installation rather than only those that configure an expiration.
+
+### With a Control Plane
+
+When the agent is connected to a Control Plane, the agent asks the Control Plane where to read and write each entry, and entries are stored in the Control Plane's bucket under `<organization>/<environment>/caches/`. The agent's `testkube-api.storage` settings above do not apply to them. On Testkube On-Prem, set how long they are kept on the Control Plane:
+
+| Helm value                                                  | Environment variable   | Chart default | Description                                                                                    |
+| ----------------------------------------------------------- | ---------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| `testkube-cloud-api.api.storage.cleanup.cacheRetentionDays` | `CACHE_RETENTION_DAYS` | `3`           | Days a cache entry is kept after it was written. A value lower than `1` keeps entries forever. |
+
+```yaml title="values.yaml"
+testkube-cloud-api:
+  api:
+    storage:
+      cleanup:
+        cacheRetentionDays: 3
+```
+
+The Control Plane API deletes expired entries itself, on a schedule, rather than through a bucket lifecycle rule. Age counts from when an entry was written, not from when it was last restored, so an entry restored on every run still expires and the next run that misses it saves it again. Raise the value for the same reason as `cacheExpiration`: past the longest gap between runs of the workflows you care about.
+
+The artifact cleanup settings, `retentionDays` and `maxStorageSizeGb` (see [Artifact storage & cleanup](/articles/install/advanced-install#artifact-storage--cleanup)), treat caches differently. `retentionDays` leaves cache entries out, because they have their own retention. `maxStorageSizeGb` counts them, because they take up the organization's storage like anything else.
 
 ## Limitations
 
