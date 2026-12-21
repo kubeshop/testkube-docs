@@ -8,7 +8,7 @@ slug: /articles/gitlab-integration
 
 # GitLab Integration
 
-Connect a GitLab project to a Testkube environment to run Test Workflows on merge requests. Testkube posts commit statuses and updates a merge request comment with results, links to executions, and an optional AI summary.
+Connect a GitLab project to a Testkube environment to run Test Workflows on merge requests, branch pushes, tag creation, or release creation. Testkube posts commit statuses. For merge requests, it also updates a comment with results, links to executions, and an optional AI summary.
 
 ![GitLab Repositories in Testkube showing an enabled demo project, two workflows, and a received webhook delivery](../img/gitlab-integration/overview.jpg)
 
@@ -47,14 +47,16 @@ To add another workflow later, use **Connected Workflows > Add workflow**, as sh
 
 ![The workflow picker with an existing Test Workflow selected and the repository scan option below it](../img/gitlab-integration/workflow-picker.jpg)
 
-To run an existing workflow against the merge request's head commit, declare a string `revision` parameter under `spec.config` and set `spec.content.git.revision` to `{{ config.revision }}`. Testkube supplies the commit SHA. Use `authType: gitlab` to let Testkube provide checkout credentials for the connected project.
+To run an existing workflow against the commit that triggered the run, declare a string `revision` parameter under `spec.config` and set `spec.content.git.revision` to `{{ config.revision }}`. Testkube supplies the commit SHA. Use `authType: gitlab` to let Testkube provide checkout credentials for the connected project.
 
 ## Configure the webhook
 
 1. In the repository's **Webhook** tab, select **Create webhook**. Choose **Project webhook**, or use a **Group webhook** for multiple projects on the same GitLab connection and Testkube environment.
 2. Choose it under **Webhook for this project** and select **Save changes**. Expand **Webhook URL and secret**.
 3. In GitLab, go to **Settings > Webhooks** and paste the Testkube URL and secret token. To use a [GitLab signing token](https://docs.gitlab.com/user/project/integrations/webhooks/#signing-tokens), provide that token under **Use an existing secret or signing token** when creating the webhook in Testkube.
-4. Enable **Merge request events** and **Comments** in GitLab, leave SSL verification enabled, and save.
+4. Enable the GitLab events your workflows need. Choose **Merge request events** for merge requests, **Comments** for `@testkube`, **Push events** for branches, **Tag push events** for tags, and **Releases** for releases. Leave SSL verification enabled and save.
+
+If you already have a webhook, keep its URL and token. Edit the event selections in GitLab and enable the corresponding triggers in Testkube. Enabling delivery alone leaves existing workflows unchanged.
 
 ![Webhook settings showing the project webhook selection and the collapsed URL and secret section](../img/gitlab-integration/webhook-settings.jpg)
 
@@ -62,18 +64,32 @@ Once Testkube receives a delivery, the repository list shows **Delivery received
 
 ## What triggers a run
 
-| Event         | When Testkube runs the connected workflows                                                                                                                                        |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Merge request | You open or reopen a non-draft merge request, mark a draft ready for review, or push a new commit to an open non-draft merge request.                                             |
-| Comment       | An active project member with **Developer** access or higher posts a new `@testkube` comment on an open, non-draft merge request. Post a new comment to rerun the current commit. |
+Select **Edit triggers** during setup or from a workflow's menu in **Connected Workflows**. When you scan a repository, your choices apply to newly detected workflows. Existing workflows keep their settings. Check the **Triggers** column after saving.
 
-Merge requests from forks and edits to existing comments do not trigger runs. Open **Event History** and select an execution count to inspect the runs for that event.
+New workflows start with only **Merge requests** selected. An enabled event with empty filters matches every eligible event of that kind. Clear a checkbox to disable that event. Clear all four to stop automatic runs for that workflow.
+
+| Trigger          | When the workflow runs                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Merge requests   | Someone opens or reopens a non-draft merge request, marks it ready for review, or pushes a commit to it. Filter by action, target branch, and changed paths. |
+| Branch pushes    | A push matches the branch and path filters. For example, include `main` and `payments/**` and ignore `payments/docs/**`.                                     |
+| Tag creation     | A new tag matches the tag patterns. For example, include `v*` and ignore `v*-rc*`.                                                                           |
+| Release creation | GitLab sends a release event with the `create` action. Testkube resolves the release tag to its commit. It ignores `update` and `delete` actions.            |
+
+An active project member with **Developer** access or higher can post a new `@testkube` comment on an open, non-draft merge request. The comment counts as **Updated** and uses the same branch and path filters. Testkube ignores merge requests from forks, edits to comments, and branch or tag deletions.
+
+For pushes to existing branches, Testkube compares the commits before and after the push, even when GitLab omits commits from a large webhook. For new branches it uses the changed paths in the webhook. If GitLab provides incomplete data, Testkube cannot evaluate path filters. Push a smaller change to the branch to retry.
+
+### How many runs to expect
+
+Each matching event starts its own run. If a workflow subscribes to both branch pushes and merge requests, pushing a commit to an open merge request can start **two runs** of that workflow. Creating a tag and then a release for that tag can also start two runs. A retry of the same delivery starts no additional runs.
+
+Open **Event History** and select an execution count to inspect the runs for that event.
 
 ![Event History showing completed merge request and comment events with links to their executions](../img/gitlab-integration/event-history.jpg)
 
 ## Results on GitLab
 
-Testkube posts a commit status and updates the merge request comment as workflows run. From the comment, open a workflow result to see its logs in Testkube. When AI analysis is available, use **Continue analysis in Testkube** to open the conversation.
+Testkube reports results on the event commit. Only merge request runs update a merge request comment. From the comment, open a workflow result to see its logs in Testkube. When AI analysis is available, use **Continue analysis in Testkube** to open the conversation.
 
 ## Configuration
 
