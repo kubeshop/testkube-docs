@@ -1,6 +1,6 @@
 ---
 title: GitLab Integration
-description: Run Test Workflows on GitLab merge requests and post results and AI summaries back to GitLab.
+description: Run Test Workflows on GitLab merge requests, branch pushes, tags, and releases. Report results to GitLab.
 slug: /articles/gitlab-integration
 ---
 
@@ -77,7 +77,7 @@ New workflows start with only **Merge requests** selected. An enabled event with
 
 An active project member with **Developer** access or higher can post a new `@testkube` comment on an open, non-draft merge request. The comment counts as **Updated** and uses the same branch and path filters. Testkube ignores merge requests from forks, edits to comments, and branch or tag deletions.
 
-For pushes to existing branches, Testkube compares the commits before and after the push, even when GitLab omits commits from a large webhook. For new branches it uses the changed paths in the webhook. If GitLab provides incomplete data, Testkube cannot evaluate path filters. Push a smaller change to the branch to retry.
+For pushes to existing branches, Testkube compares the commits before and after the push, even when GitLab omits commits from a large webhook. For new branches it uses the changed paths in the webhook. If GitLab provides incomplete data, Testkube cannot evaluate path filters. Each new push evaluates only its own changes. To trigger a workflow, push a change that matches its path filters. Testkube does not reevaluate files from the earlier push.
 
 ### How many runs to expect
 
