@@ -152,10 +152,12 @@ testkube-cloud-api:
       cleanup:
         retentionDays: 90
         maxStorageSizeGb: 10
+        cacheRetentionDays: 3
 ```
 
 - `retentionDays`: Defines the number of days to retain artifacts. Artifacts older than this period will be automatically deleted.
 - `maxStorageSizeGb`: Sets the maximum allowable storage size in gigabytes. When the storage exceeds this limit, the oldest artifacts will be removed until the storage size is within the specified limit.
+- `cacheRetentionDays`: Defines the number of days to keep [dependency cache](/articles/test-workflows-dependency-cache#with-a-control-plane) entries after they were written. Defaults to `3`. A value lower than `1` keeps them forever.
 
 ## TLS
 
