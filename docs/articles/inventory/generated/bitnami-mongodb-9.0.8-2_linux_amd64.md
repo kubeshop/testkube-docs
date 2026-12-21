@@ -345,7 +345,7 @@ The mongo-go-driver repository contains CGo bindings for GSSAPI (Kerberos) auth
 <table>
 <tr><td>Affected range</td><td><code>&lt;0.44.0</code></td></tr>
 <tr><td>Fixed version</td><td><code>0.44.0</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.148%</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.150%</code></td></tr>
 <tr><td>EPSS Percentile</td><td><code>4th percentile</code></td></tr>
 </table>
 
