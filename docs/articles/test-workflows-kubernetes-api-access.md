@@ -73,13 +73,14 @@ Setting `allowStepServiceAccountToken: true` on the runner mounts the token in e
 
 The runner refuses the following pod settings unless you allow them:
 
-| Setting                                                                   | How to allow                                                                 |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `pod.serviceAccountName` other than the default execution service account | Add the account to the allowed list described above (`*` allows any account) |
-| `securityContext.privileged: true`                                        | `allowPrivilegedContainers: true`                                            |
-| Added Linux capabilities outside the Pod Security Standards baseline set  | `allowPrivilegedContainers: true`                                            |
-| `procMount: Unmasked`                                                     | `allowPrivilegedContainers: true`                                            |
-| `hostPath` volumes                                                        | `allowHostPathVolumes: true`                                                 |
+| Setting                                                                                                      | How to allow                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `pod.serviceAccountName` other than the default execution service account                                    | Add the account to the allowed list described above (`*` allows any account except the agent's own, which needs its name) |
+| `securityContext.privileged: true`                                                                           | `allowPrivilegedContainers: true`                                                                                         |
+| Added Linux capabilities outside the Pod Security Standards baseline set                                     | `allowPrivilegedContainers: true`                                                                                         |
+| `procMount: Unmasked`                                                                                        | `allowPrivilegedContainers: true`                                                                                         |
+| SELinux types or users outside the baseline set, `Unconfined` seccomp or AppArmor profiles, unsafe `sysctls` | `allowPrivilegedContainers: true`                                                                                         |
+| `hostPath` volumes                                                                                           | `allowHostPathVolumes: true`                                                                                              |
 
 The existing `allowLowSecurityFields: true` setting allows the host namespaces and now also privileged containers and `hostPath` volumes.
 
@@ -87,7 +88,11 @@ The checks also apply to the pods of parallel steps and services.
 
 ### Admission policy
 
-The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on Jobs created by the execution service account. It is controlled by `executionAdmissionPolicy.enabled`, which defaults to `true`. Set it to `false` when the installer cannot create cluster-scoped resources.
+The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on the Jobs that the execution service accounts create, and on those of the allowed service accounts. It is controlled by `executionAdmissionPolicy.enabled`, which defaults to `true`. Set it to `false` when the installer cannot create cluster-scoped resources.
+
+:::warning
+On clusters older than Kubernetes 1.30, or when the chart is rendered without the cluster's API versions (`helm template` without `--api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy`), the policy is not installed. Then only the runner checks those Jobs. `helm install` and the agent log print a warning in that case.
+:::
 
 ### Values reference
 
@@ -112,5 +117,6 @@ The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enfo
 
 Also note:
 
-- After you upgrade the runner chart, the execution service account is bound to the narrowed `exec-role-<release>`: it can no longer create pods, or list, watch or update secrets. The agent gets a new `exec-agent-role-<release>`.
-- Workflow-level `env` that sets `KUBERNETES_*`, `TK_*`, `TESTKUBE_*`, proxy variables, `PATH`, `LD_*` or `SSL_CERT_*`, and workflow `envFrom`, no longer reach the internal parallel and services containers. Set proxies for the runner in the runner configuration instead.
+- After you upgrade the charts, the execution service account (`exec-role-<release>` in the runner chart, `tests-job-role-<release>` in the Testkube chart) can no longer create pods or use secrets at all. The agent gets a new `exec-agent-role-<release>`.
+- The internal containers that start parallel workers and services read image pull secrets from files, not from the API. They see the pull secrets named in an `imagePullSecrets` of the workflow (its pod, or the pod of a parallel step or service) with a fixed name. A pull secret named through an expression is not available to them.
+- Workflow `env` reaches those internal containers only for expressions such as `{{ env.NAME }}` in parallel and services specs, never as their own environment. Workflow `envFrom` does not reach them. Set proxies for the runner in the runner configuration instead.
