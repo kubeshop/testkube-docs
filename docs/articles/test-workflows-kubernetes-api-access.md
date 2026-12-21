@@ -105,6 +105,14 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 | `execution.additionalNamespaces.<ns>.allowedServiceAccounts` | `executionNamespaces[].allowedServiceAccounts` | `TESTKUBE_EXECUTION_ALLOWED_SERVICE_ACCOUNTS` (`ns=sa1\|sa2,ns2=*`) |
 | `executionAdmissionPolicy.enabled`                           | `executionAdmissionPolicy.enabled`             |                                                                     |
 
+### Limits
+
+- `*` in an allow list covers every service account of the namespace except the agent's own. When several runners share a namespace, `*` also covers the other runners' agent service accounts, so name the accounts instead.
+- The internal containers with the token can still start Jobs that mount Secrets of the namespace or read them through `secretKeyRef`, as the workflow asks. They only run Testkube code, and the admission policy checks the service account and the pod security of those Jobs.
+- In those containers, workflow expressions such as `{{ file("...") }}`, `transfer` sources and `fetch` destinations cannot use the service account token paths, the pull secrets, `/proc`, `/sys` or the toolkit's own system paths, also not through a symlink. The containers run as a non-root user with a read-only root filesystem.
+- A pull secret whose name comes from an expression is not available to them for parallel workers and services.
+- With `executionAdmissionPolicy.enabled: true` the charts install cluster-scoped objects (a ValidatingAdmissionPolicy and its binding). The warning only checks that the cluster serves the API, not that the policy was installed.
+
 ## Upgrade checklist {#upgrade-checklist}
 
 | You use                                                 | Set                                                                                                                                                                              |
