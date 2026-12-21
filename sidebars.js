@@ -395,6 +395,11 @@ const sidebars = {
             },
             {
               type: "doc",
+              label: "Kubernetes API Access & Pod Security",
+              id: "articles/test-workflows-kubernetes-api-access",
+            },
+            {
+              type: "doc",
               label: "Execution Tags",
               id: "articles/execution-tags",
             },

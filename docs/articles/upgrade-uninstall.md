@@ -6,6 +6,10 @@ description: Upgrade Testkube with Helm or `testkube upgrade` and uninstall it w
 
 For production and enterprise rollout validation after each upgrade, use the [Post-Upgrade Runbook](./post-upgrade-runbook).
 
+:::warning
+Test Workflow steps no longer get a Kubernetes service account token, and the runner refuses privileged pod settings unless you allow them. Review the [upgrade checklist](/articles/test-workflows-kubernetes-api-access#upgrade-checklist) before upgrading.
+:::
+
 ## Upgrade Testkube
 
 Upgrading Testkube will upgrade the cluster components to the latest version. The following
