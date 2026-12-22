@@ -38,14 +38,16 @@ For an existing OAuth connection, add the `api` scope to its GitLab application 
 
 ## Connect a repository
 
-In your environment, open **Manage > Events & Triggers > GitLab Repositories** and select **Add repository**. Pick the connection and project, then choose one of these options and select **Connect**.
+In your environment, open **Events & Triggers > GitLab Repositories** and select **Add repository**. Pick the connection and project, then choose how to add Test Workflows.
 
 - **Select an existing Test Workflow** to run it with its own checkout settings.
-- **Scan my repository for tests and create the right workflows** to generate workflows from tests detected on the default branch. Review the generated commands and Runner selection before using them.
+- **Scan the repository** to generate workflows from tests on the default branch. Review the generated commands and Runner selection before using them.
 
-To add another workflow later, use **Connected Workflows > Add workflow**, as shown below.
+Select **Edit triggers** to choose [when to run the workflows](#what-triggers-a-run). For a repository scan, the settings apply only to newly detected workflows. Review the selection and select **Connect**.
 
-![The workflow picker with an existing Test Workflow selected and the repository scan option below it](../img/gitlab-integration/workflow-picker.jpg)
+To add another workflow later, select **Connected Test Workflows > Add Test Workflow**.
+
+![The workflow picker showing the default Merge requests trigger and the Edit triggers button for the selected workflow](../img/gitlab-integration/workflow-picker.jpg)
 
 To run an existing workflow against the commit that triggered the run, declare a string `revision` parameter under `spec.config` and set `spec.content.git.revision` to `{{ config.revision }}`. Testkube supplies the commit SHA. Use `authType: gitlab` to let Testkube provide checkout credentials for the connected project.
 
@@ -64,14 +66,18 @@ Once Testkube receives a delivery, the repository list shows **Delivery received
 
 ## What triggers a run
 
-Select **Edit triggers** during setup or from a workflow's menu in **Connected Workflows**. When you scan a repository, your choices apply to newly detected workflows. Existing workflows keep their settings. Check the **Triggers** column after saving.
+Under **Connected Test Workflows**, select **Edit triggers** from the workflow's three-dot menu. Choose the events and filters, then select **Save**. Check the **Triggers** column to review your settings.
 
-New workflows start with only **Merge requests** selected. An enabled event with empty filters matches every eligible event of that kind. Clear a checkbox to disable that event. Clear all four to stop automatic runs for that workflow.
+New workflows start with only **Merge requests** selected. An enabled event with empty filters matches every eligible event of that kind. Clear a checkbox to turn off that event. Clear all four to stop automatic runs for that workflow.
+
+In the example below, the **Branch pushes** rule matches a push to `feature/payments` that changes `payments/api.go`. It skips a push that changes only `payments/docs/README.md`. The **Merge requests** rule has its own filters, so a merge request targeting `main` can still start a run.
+
+![Trigger editor for payments-integration-tests with merge requests targeting main, filtered branch pushes, version tags, and releases enabled](../img/gitlab-integration/workflow-triggers.png)
 
 | Trigger          | When the workflow runs                                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Merge requests   | Someone opens or reopens a non-draft merge request, marks it ready for review, or pushes a commit to it. Filter by action, target branch, and changed paths. |
-| Branch pushes    | A push matches the branch and path filters. For example, include `main` and `payments/**` and ignore `payments/docs/**`.                                     |
+| Branch pushes    | A push matches the branch and path filters. For example, include `feature/*` and `payments/**` and ignore `payments/docs/**`.                                |
 | Tag creation     | A new tag matches the tag patterns. For example, include `v*` and ignore `v*-rc*`.                                                                           |
 | Release creation | GitLab sends a release event with the `create` action. Testkube resolves the release tag to its commit. It ignores `update` and `delete` actions.            |
 
@@ -85,9 +91,13 @@ For example, suppose one workflow runs on every push to `main` and another runs 
 
 Each matching event starts its own run. If a workflow subscribes to both branch pushes and merge requests, pushing a commit to an open merge request can start **two runs** of that workflow. Creating a tag and then a release for that tag can also start two runs. A retry of the same delivery starts no additional runs.
 
-Open **Event History** and select an execution count to inspect the runs for that event.
+Open **Event history** to see which event started each run. In this example, the push to `feature/payments`, the tag `v3`, and the release `v3` each have a separate row for commit `c384edf0`.
 
-![Event History showing completed merge request and comment events with links to their executions](../img/gitlab-integration/event-history.jpg)
+![Event history with separate push, tag, and release events for the same commit alongside merge requests](../img/gitlab-integration/event-history.jpg)
+
+Select the execution count for the release, then select a workflow. In the execution details, follow **v3 @ c384edf0** to inspect the code that ran or **Release v3** to view the release in GitLab.
+
+![Execution details with links to commit c384edf0 and release v3 in GitLab](../img/gitlab-integration/release-source.png)
 
 ## Results on GitLab
 
@@ -115,14 +125,14 @@ Use **General** to disable the GitLab integration. This stops new runs and cance
 
 ## Generated workflows
 
-Open **Connected Workflows** to see linked and generated workflows. To scan again, choose **Add workflow** and select the scan option.
+Open **Connected Test Workflows** to see the triggers for each linked and generated workflow. To scan again, choose the scan option under **Add Test Workflow**. Existing workflows keep their trigger settings.
 
-![Connected Workflows showing a linked workflow and a generated Node workflow](../img/gitlab-integration/connected-workflows.jpg)
+![Connected Test Workflows showing linked workflows and a generated Go workflow that runs on release creation](../img/gitlab-integration/connected-workflows.jpg)
 
 Rescanning replaces managed workflow definitions, including custom Runner targeting. Set the workflow annotation `testkube.io/git-integration-managed: "false"` to preserve your edits on future scans.
 
 ## Troubleshooting
 
 - **The project is missing from the picker.** Check that the GitLab connection has API write access and that the project is enabled under **Repositories**.
-- **The repository is awaiting a webhook.** Check the URL, token, and enabled events in GitLab's **Recent events**. Check **Event History** in Testkube for the resulting run.
+- **The repository is awaiting a webhook.** Check the URL, token, and enabled events in GitLab's **Recent events**. Check **Event history** in Testkube for the resulting run.
 - **The checkout fails or uses the wrong commit.** Verify the Runner supports GitLab checkout and that the workflow uses `{{ config.revision }}`. Testkube supplies GitLab checkout credentials during integration runs.
