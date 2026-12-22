@@ -4,19 +4,27 @@ description: What a Test Workflow step can do with the Kubernetes API, how to gi
 
 # Kubernetes API Access and Pod Security
 
-The service account that runs your Test Workflows can no longer create pods or use Secrets, and the runner refuses privileged pod settings unless you allow them. Use the [upgrade checklist](#upgrade-checklist) to see what to change for your existing workflows.
+Workflow pods get a Kubernetes API token only when they need one, the service account that runs your Test Workflows can no longer create pods or use Secrets, and the runner refuses privileged pod settings unless you allow them. Use the [upgrade checklist](#upgrade-checklist) to see what to change for your existing workflows.
 
 ## Kubernetes API access from workflow steps {#kubernetes-api-access-from-workflow-steps}
 
-Every container of a workflow pod gets the token of its service account. By default that is the execution service account, which has only the rights that parallel steps and services need: it manages Jobs, configmaps and persistentvolumeclaims, reads and deletes pods, and reads pod logs and events. It cannot create pods, run `kubectl exec` or read Secrets.
+A workflow pod gets the token of its service account only in these cases:
+
+- The workflow has [parallel steps](/articles/test-workflows-parallel) or [services](/articles/test-workflows-services), also when a template adds them. Testkube needs the token to start their pods.
+- The workflow names an [allowed service account](#give-a-workflow-its-own-service-account).
+- The runner gives the token to every workflow pod with `allowStepServiceAccountToken: true`.
+
+It is one decision for the whole pod. The pods of parallel steps and services follow the same rules for their own steps, so a plain worker gets no token.
+
+By default the token belongs to the execution service account, which has only the rights that parallel steps and services need: it manages Jobs, configmaps and persistentvolumeclaims, reads and deletes pods, and reads pod logs and events. It cannot create pods, run `kubectl exec` or read Secrets.
 
 :::warning
-A step can use this token. It can create a Job, and that Job can mount a Secret of the same namespace. Run workflows that you do not trust in a separate namespace, without Secrets they must not see.
+In a pod with the token, every step can use it within the rights of the service account. Run workflows that you do not trust in a separate namespace, and pass the credentials of Testkube itself through Secrets (`runner.secretRef`, `cloud.existingSecret`) instead of plain values.
 :::
 
 ### Give a workflow its own service account
 
-When a workflow needs other rights, such as creating pods:
+When a step calls the Kubernetes API, for example with `kubectl`:
 
 1. Create a service account with only the rights the tests need.
 2. Allow it on the runner.
@@ -68,10 +76,12 @@ The checks also apply to the pods of parallel steps and services.
 
 ### Admission policy
 
-The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on the Jobs that the execution service accounts create, and on those of the allowed service accounts you name. It also refuses Jobs that use the Secrets with the credentials of the Testkube release itself. It is controlled by `executionAdmissionPolicy.enabled`, which defaults to `true`. Set it to `false` when the installer cannot create cluster-scoped resources.
+The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on the Jobs that the execution service accounts create, and on those of the allowed service accounts you name. It also refuses Jobs that use the Secrets of Helm releases or the Secrets with the credentials of the Testkube release. It takes their names from the chart values; add others with `executionAdmissionPolicy.protectedSecrets`. The Jobs of an allowed service account are checked only in the execution namespaces.
+
+The policy is controlled by `executionAdmissionPolicy.enabled`, which defaults to `true`. Set it to `false` when the installer cannot create cluster-scoped resources.
 
 :::warning
-On clusters older than Kubernetes 1.30, or when the chart is rendered without the cluster's API versions (`helm template` without `--api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy`), the policy is not installed. Then only the runner checks those Jobs. `helm install` and the agent log print a warning in that case.
+On clusters older than Kubernetes 1.30, or when the chart is rendered without the cluster's API versions (`helm template` without `--api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy`), the policy is not installed. Then only the runner checks those Jobs, and the agent log prints a warning.
 :::
 
 ### Values reference
@@ -80,30 +90,35 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 | ------------------------------------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------- |
 | `allowPrivilegedContainers`                                  | `allowPrivilegedContainers`                    | `ALLOW_PRIVILEGED_CONTAINERS`                                       |
 | `allowHostPathVolumes`                                       | `allowHostPathVolumes`                         | `ALLOW_HOST_PATH_VOLUMES`                                           |
+| `allowStepServiceAccountToken`                               | `allowStepServiceAccountToken`                 | `ALLOW_STEP_SERVICE_ACCOUNT_TOKEN`                                  |
 | `execution.default.allowedServiceAccounts`                   | `jobAllowedServiceAccounts`                    | `JOB_ALLOWED_SERVICE_ACCOUNTS` (comma-separated)                    |
 | `execution.additionalNamespaces.<ns>.allowedServiceAccounts` | `executionNamespaces[].allowedServiceAccounts` | `TESTKUBE_EXECUTION_ALLOWED_SERVICE_ACCOUNTS` (`ns=sa1\|sa2,ns2=*`) |
 | `executionAdmissionPolicy.enabled`                           | `executionAdmissionPolicy.enabled`             |                                                                     |
+| `executionAdmissionPolicy.protectedSecrets`                  | `executionAdmissionPolicy.protectedSecrets`    |                                                                     |
 | `legacyJobSecretsAccess` (temporary, for upgrades)           | `legacyJobSecretsAccess`                       |                                                                     |
 
 ### Limits
 
 - `*` in an allow list covers every service account of the namespace except the agent's own. When several runners share a namespace, `*` also covers the other runners' agent service accounts, so name the accounts instead.
 - When several releases in one namespace allow the same service account, and that account may create Jobs, add the execution service accounts of the other releases to each list too. Otherwise the admission policy of one release refuses the parallel workers and services of the other.
-- The admission policy protects only the Secrets that the chart knows, such as the agent credentials. A Job can still mount any other Secret of its namespace.
+- The admission policy protects only the Secrets that it knows. Add the names of others to `executionAdmissionPolicy.protectedSecrets`, or keep them in another namespace.
 
 ## Upgrade checklist {#upgrade-checklist}
 
-| You use                                                                                      | Set                                                                                                                       |
-| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| A step that creates pods, runs `kubectl exec` or reads Secrets                               | [Its own service account](#give-a-workflow-its-own-service-account)                                                       |
-| `pod.serviceAccountName` (IRSA, Workload Identity, ...)                                      | Add the account to the allowed list. `*` allows any account except the agent's own, which you must list by name           |
-| The `serviceaccount--fullaccess` template                                                    | `createServiceAccountTemplates: true` (now off by default), and add the agent service account to the allowed list by name |
-| Docker in Docker (`privileged: true`) services                                               | `allowPrivilegedContainers: true`                                                                                         |
-| `hostPath` volumes                                                                           | `allowHostPathVolumes: true`                                                                                              |
-| Testkube images older than the chart, or workflows with services that run during the upgrade | `legacyJobSecretsAccess: true`, and back to `false` afterwards                                                            |
+| You use                                                                                                                     | Set                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A step that calls the Kubernetes API (`kubectl`, `helm`, a client library)                                                  | [Its own service account](#give-a-workflow-its-own-service-account), or `allowStepServiceAccountToken: true` for every workflow of the runner |
+| `pod.serviceAccountName` (IRSA, Workload Identity, ...)                                                                     | Add the account to the allowed list. `*` allows any account except the agent's own, which you must list by name                               |
+| The `serviceaccount--fullaccess` template                                                                                   | `createServiceAccountTemplates: true` (now off by default), and add the agent service account to the allowed list by name                     |
+| Docker in Docker (`privileged: true`) services                                                                              | `allowPrivilegedContainers: true`                                                                                                             |
+| `hostPath` volumes                                                                                                          | `allowHostPathVolumes: true`                                                                                                                  |
+| Testkube images older than the chart, or workflows with services that run during the upgrade                                | `legacyJobSecretsAccess: true`, and back to `false` afterwards                                                                                |
+| An installer that cannot create cluster-scoped resources                                                                    | `executionAdmissionPolicy.enabled: false`                                                                                                     |
+| Your own agent service account (`pod.serviceAccount.autoCreate: false`) in the runner chart, bound to `exec-role-<release>` | Bind it to `exec-agent-role-<release>`                                                                                                        |
+| A pull secret whose name comes from an expression, in parallel steps or services                                            | List the possible names in `spec.pod.imagePullSecrets` of the workflow                                                                        |
 
 Also note:
 
 - `legacyJobSecretsAccess: true` lets the execution service account read a Secret by name and delete Secrets again. Without it, images older than the chart fail every workflow with services.
-- The agent gets a new role, `exec-agent-role-<release>`, in the runner chart.
-- Testkube reads the image pull secrets of parallel steps and services from files. It finds the ones named in an `imagePullSecrets` of the workflow (its pod, or the pod of a parallel step or service). A pull secret whose name comes from an expression is not available for private images there.
+- The agent gets a new role, `exec-agent-role-<release>`, in the runner chart. `exec-role-<release>` is now the narrowed role of the workflow pods.
+- Testkube reads the image pull secrets of parallel steps and services from files. It finds the ones named in an `imagePullSecrets` of the workflow (its pod, or the pod of a parallel step or service).
