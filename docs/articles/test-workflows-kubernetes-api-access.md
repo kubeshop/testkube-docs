@@ -127,6 +127,7 @@ Also note:
 
 - `legacyJobSecretsAccess: true` lets the execution service account read a Secret by name and delete Secrets again. Without it, images older than the chart fail every workflow with services.
 - The charts write credentials given as plain values, such as `runner.secret` or `cloud.key`, to a Secret named `<fullname>-agent-credentials`. The agent and MinIO restart once when they use such values, and again when a value changes. If a tool fills in placeholders after Helm renders the chart, a changed credential does not restart them, so restart them yourself.
+- Credentials given as plain values are now taken literally. Remove embedded quotes and backslash escapes that older charts needed, for example `'"12345678"'` for a numeric MinIO password. `$$` still becomes `$`.
 - An admission webhook that expects the default token mount in every pod may refuse a workflow pod without a token. Set `allowStepServiceAccountToken: true` on that runner.
 - Rerunning `testkube init demo` needs a CLI from the same release as the chart or later.
 - The agent gets a new role, `exec-agent-role-<release>`, in the runner chart. `exec-role-<release>` is now the narrowed role of the workflow pods.
