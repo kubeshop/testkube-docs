@@ -616,7 +616,7 @@ The default volume is `10Gi`. On a storage class that formats one inode per 16KB
 
 #### Estimating the ceiling for your repository
 
-Count what a single checkout creates, directories included. The `-t` matters: without it you count files only, and the result falls short by 10% to 35%.
+Count what a single checkout creates, directories included. The `-t` matters: without it you count files only, and the result falls short by 14% to 35%.
 
 ```bash
 git ls-tree -r -t --name-only HEAD | wc -l
@@ -645,10 +645,12 @@ global:
       workspaceSize: 20Gi
 ```
 
+Use `global.testAuthoring.runspace.workspaceSize` where AI Test Creation is enabled through `global.testAuthoring`, and `runspace.bridge.workspaceSize` otherwise.
+
 Two things to know before you change it:
 
 - **It applies to new Sandboxes.** A Sandbox keeps the size it was created with. To resize one, delete it and let it be created again, which discards whatever its chats have not published.
-- **It can make the first chat slower.** Where pre-created Sandboxes are enabled, they are built at the default size, so a Sandbox on a custom size is always provisioned on demand instead of being taken from the pool.
+- **It can make the first chat slower.** Where pre-created Sandboxes are enabled, the pool is built at the size you configure here, so it still serves them. A request for a size different from the configured one is provisioned on demand instead of taken from the pool.
 
 ---
 
