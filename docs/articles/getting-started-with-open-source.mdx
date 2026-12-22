@@ -128,28 +128,28 @@ After installation, you can check the status of the deployed components to ensur
 NAME                                           READY   STATUS              RESTARTS   AGE
 pod/testkube-api-server-65474f5d74-vplz4       0/1     Running             0          31s
 pod/testkube-minio-testkube-7674cd8774-bxczj   1/1     Running             0          31s
-pod/testkube-mongodb-5f96c8f7b4-8rck8          0/1     Init:0/1            0          31s
 pod/testkube-nats-0                            0/2     ContainerCreating   0          31s
+pod/testkube-postgresql-0                      0/1     Running             0          31s
 
 NAME                                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
 service/testkube-api-server               ClusterIP   10.96.164.155   <none>        8088/TCP,8089/TCP            31s
 service/testkube-minio-service-testkube   ClusterIP   10.96.55.207    <none>        9000/TCP,9090/TCP,9443/TCP   31s
-service/testkube-mongodb                  ClusterIP   10.96.109.29    <none>        27017/TCP                    31s
 service/testkube-nats                     ClusterIP   10.96.23.107    <none>        4222/TCP                     31s
 service/testkube-nats-headless            ClusterIP   None            <none>        4222/TCP,8222/TCP            31s
+service/testkube-postgresql               NodePort    10.96.109.29    <none>        5432:30432/TCP               31s
+service/testkube-postgresql-hl            ClusterIP   None            <none>        5432/TCP                     31s
 
 NAME                                      READY   UP-TO-DATE   AVAILABLE   AGE
 deployment.apps/testkube-api-server       0/1     1            0           31s
 deployment.apps/testkube-minio-testkube   1/1     1            1           31s
-deployment.apps/testkube-mongodb          0/1     1            0           31s
 
 NAME                                                 DESIRED   CURRENT   READY   AGE
 replicaset.apps/testkube-api-server-65474f5d74       1         1         0       31s
 replicaset.apps/testkube-minio-testkube-7674cd8774   1         1         1       31s
-replicaset.apps/testkube-mongodb-5f96c8f7b4          1         1         0       31s
 
-NAME                             READY   AGE
-statefulset.apps/testkube-nats   0/1     31s
+NAME                                   READY   AGE
+statefulset.apps/testkube-nats         0/1     31s
+statefulset.apps/testkube-postgresql   0/1     31s
 ```
 
 ## 3. Create a Test Workflow
