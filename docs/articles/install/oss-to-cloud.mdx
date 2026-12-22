@@ -134,7 +134,7 @@ testkube pro disconnect
 > **Tip:** If your OSS installation used custom replica counts before connecting, pass the original values so that disconnect restores them correctly. For example: `--mongo-replicas 3`.
 
 :::warning MongoDB installations
-The standalone runner no longer runs on MongoDB. If your OSS installation stored its data in MongoDB, disconnect scales MongoDB back up but the restored API server does not start until the data is moved to PostgreSQL. Follow [Migrating the Standalone Agent from MongoDB to PostgreSQL](/articles/install/mongo-to-postgres-migration).
+Disconnect scales the original OSS resources back up, including the API server with the image it had, so an installation that stored its data in MongoDB resumes on it as before. This changes only if you upgraded the OSS installation's API server to Runner Helm chart `v3.0.0` or later, which no longer runs on MongoDB: that API server does not start until the data is moved to PostgreSQL. Follow [Migrating the Standalone Agent from MongoDB to PostgreSQL](/articles/install/mongo-to-postgres-migration).
 :::
 
 ### Examples
