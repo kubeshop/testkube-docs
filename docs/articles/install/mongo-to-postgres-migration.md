@@ -259,9 +259,16 @@ replica count to the autoscaler, so `replicaCount=0` does not stop the agent):
    helm upgrade testkube kubeshop/testkube-api -n testkube -f <your values> \
      --set replicaCount=0 --set autoscaling.enabled=false --set postgresql.enabled=true \
      --set postgresql.dsn=<PostgreSQL DSN> --wait --timeout=10m
+
+   kubectl wait --for=delete pod -n testkube --timeout=10m \
+     -l app.kubernetes.io/name=testkube-api,app.kubernetes.io/instance=testkube
    ```
 
-2. Copy the data with the convert tool. It exits 0 once every record is copied and verified,
+   `--wait` can return while the old agent pods are still terminating, so wait until they are
+   deleted before you copy: an agent that still writes to MongoDB during the copy loses those
+   records. If you set `nameOverride`, use it in place of `testkube-api` in the label.
+
+2. Copy the data with the convert tool, with the agent stopped. It exits 0 once every record is copied and verified,
    and a second run resumes where the first stopped:
 
    ```bash
