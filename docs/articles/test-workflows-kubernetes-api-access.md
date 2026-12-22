@@ -19,7 +19,7 @@ It is one decision for the whole pod. The pods of parallel steps and services fo
 By default the token belongs to the execution service account, which has only the rights that parallel steps and services need: it manages Jobs, configmaps and persistentvolumeclaims, reads and deletes pods, and reads pod logs and events. It cannot create pods, run `kubectl exec` or read Secrets.
 
 :::warning
-In a pod with the token, every step can use it within the rights of the service account. Run workflows that you do not trust in a separate namespace, and pass the credentials of Testkube itself through Secrets (`runner.secretRef`, `cloud.existingSecret`) instead of plain values.
+In a pod with the token, every step can use it within the rights of the service account. Run workflows that you do not trust in a separate namespace. The charts keep the credentials of Testkube in Secrets; when you add your own through `extraEnvVars`, use a `secretKeyRef` instead of a plain value.
 :::
 
 ### Give a workflow its own service account
@@ -120,5 +120,7 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 Also note:
 
 - `legacyJobSecretsAccess: true` lets the execution service account read a Secret by name and delete Secrets again. Without it, images older than the chart fail every workflow with services.
+- The charts write credentials given as plain values, such as `runner.secret` or `cloud.key`, to a Secret named `<fullname>-agent-credentials`. The agent and MinIO restart once when they use such values.
+- Rerunning `testkube init demo` needs a CLI from the same release as the chart or later.
 - The agent gets a new role, `exec-agent-role-<release>`, in the runner chart. `exec-role-<release>` is now the narrowed role of the workflow pods.
 - Testkube reads the image pull secrets of parallel steps and services from files. It finds the ones named in an `imagePullSecrets` of the workflow (its pod, or the pod of a parallel step or service).
