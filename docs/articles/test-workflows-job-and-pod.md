@@ -224,7 +224,7 @@ See the [Chainsaw Example](/articles/examples/chainsaw-basic) to see how a custo
 :::
 
 :::note
-Steps get no service account token by default, and a custom `serviceAccountName` must be allowed on the runner. See [Kubernetes API Access and Pod Security](/articles/test-workflows-kubernetes-api-access).
+A custom `serviceAccountName` must be allowed on the runner, which also refuses privileged pod settings by default. See [Kubernetes API Access and Pod Security](/articles/test-workflows-kubernetes-api-access).
 :::
 
 ### Example: Single Execution Per Node
