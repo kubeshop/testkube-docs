@@ -146,7 +146,8 @@ tool has to read its own progress table and count the target rows to report anyt
 
 ## Step 3: Start the agent on PostgreSQL
 
-Start the agent, keeping MongoDB until you have checked the data:
+Start the agent, keeping MongoDB until you have checked the data. If you turned
+`testkube-api.autoscaling.enabled` off for steps 1 and 2, turn it back on:
 
 ```bash
 helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
@@ -155,6 +156,15 @@ helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
 ```
 
 Leaving out `convert.enabled` turns the job off, so it does not run again on the next upgrade.
+
+:::warning Keep the PostgreSQL settings in your values files
+The `--set` flags above apply to these upgrades only. Before any later upgrade, put the final
+settings in the values files you upgrade with: `postgresql.enabled: true`,
+`testkube-api.postgresql.enabled: true` and the connection (`testkube-api.postgresql.dsn`, or
+`secretName` and `secretKey`), and remove any `enabled: false` an older values file sets for
+them. Otherwise an ordinary upgrade from those files can remove the bundled PostgreSQL or leave
+the agent without its database connection.
+:::
 
 ## Step 4: Confirm the cutover
 
@@ -196,7 +206,8 @@ helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
   --set postgresql.enabled=true --set testkube-api.postgresql.enabled=true
 ```
 
-Then drop the `mongodb` and `testkube-api.mongodb` settings from your values. The agent ignores
+Then drop the `mongodb` and `testkube-api.mongodb` settings from your values, and keep the
+PostgreSQL settings there, as step 3 describes. The agent ignores
 `testkube-api.mongodb`; only the convert job reads it.
 
 ## The same steps in a values file
@@ -221,8 +232,8 @@ convert:
   enabled: true # step 2 only; leave it out in step 1
 ```
 
-In step 3, remove `testkube-api.replicaCount` and `convert.enabled`. In step 5, set
-`mongodb.enabled: false`.
+In step 3, remove `testkube-api.replicaCount` and `convert.enabled`, and keep the PostgreSQL
+settings. In step 5, set `mongodb.enabled: false`.
 
 ## External databases
 
@@ -239,13 +250,14 @@ The guard still applies to the agent: an upgrade fails until it stops the agent.
 A release installed from the `testkube-api` chart directly, not through the `testkube` chart,
 has no convert job, so it runs the convert tool as a pod. The same guard stops an upgrade that
 would switch its agent from MongoDB to PostgreSQL unless the upgrade stops the agent
-(`replicaCount=0`):
+(`replicaCount=0` with `autoscaling.enabled=false`: with autoscaling on, the chart leaves the
+replica count to the autoscaler, so `replicaCount=0` does not stop the agent):
 
 1. Wait until no executions are running, then stop the agent and set the PostgreSQL connection:
 
    ```bash
    helm upgrade testkube kubeshop/testkube-api -n testkube -f <your values> \
-     --set replicaCount=0 --set postgresql.enabled=true \
+     --set replicaCount=0 --set autoscaling.enabled=false --set postgresql.enabled=true \
      --set postgresql.dsn=<PostgreSQL DSN> --wait --timeout=10m
    ```
 
@@ -261,12 +273,16 @@ would switch its agent from MongoDB to PostgreSQL unless the upgrade stops the a
    The connection strings are visible in the pod spec while it runs. The
    [flags](#command-line-flags) list the tool's other settings.
 
-3. Start the agent:
+3. Start the agent. If autoscaling was on, set `autoscaling.enabled=true` again:
 
    ```bash
    helm upgrade testkube kubeshop/testkube-api -n testkube -f <your values> \
      --set postgresql.enabled=true --set postgresql.dsn=<PostgreSQL DSN>
    ```
+
+   Then put `postgresql.enabled: true` and `postgresql.dsn` (or `postgresql.secretName` and
+   `postgresql.secretKey`) in the values files you upgrade with, and remove any
+   `postgresql.enabled: false` they set, so a later upgrade keeps the agent on PostgreSQL.
 
 ## Running the convert tool outside the cluster
 
