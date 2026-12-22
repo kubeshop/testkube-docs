@@ -16,6 +16,8 @@ A workflow pod gets the token of its service account only in these cases:
 
 It is one decision for the whole pod. The pods of parallel steps and services follow the same rules for their own steps, so a plain worker gets no token.
 
+A pod without the token cannot mount one for the Kubernetes API through a projected volume either. Projected tokens for another audience, such as a cloud provider or Vault, keep working.
+
 By default the token belongs to the execution service account, which has only the rights that parallel steps and services need: it manages Jobs, configmaps and persistentvolumeclaims, reads and deletes pods, and reads pod logs and events. It cannot create pods, run `kubectl exec` or read Secrets.
 
 :::warning
@@ -76,12 +78,14 @@ The checks also apply to the pods of parallel steps and services.
 
 ### Admission policy
 
-The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on the Jobs that the execution service accounts create, and on those of the allowed service accounts you name. It also refuses Jobs that use the Secrets of Helm releases or the Secrets with the credentials of the Testkube release. It takes their names from the chart values; add others with `executionAdmissionPolicy.protectedSecrets`. The Jobs of an allowed service account are checked only in the execution namespaces.
+The charts also install a ValidatingAdmissionPolicy (Kubernetes 1.30+) that enforces the same rules on the Jobs that the execution service accounts create, and on those of the allowed service accounts you name. It also refuses Jobs that use the Secrets of Helm releases or the Secrets with the credentials of the Testkube release. It takes their names from the chart values; add others with `executionAdmissionPolicy.protectedSecrets`. When workflows share one of those Secrets with the agent, for example a CA bundle, list it in `executionAdmissionPolicy.sharedSecrets`. The Jobs of an allowed service account are checked only in the execution namespaces.
 
 The policy is controlled by `executionAdmissionPolicy.enabled`, which defaults to `true`. Set it to `false` when the installer cannot create cluster-scoped resources.
 
 :::warning
 On clusters older than Kubernetes 1.30, or when the chart is rendered without the cluster's API versions (`helm template` without `--api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy`), the policy is not installed. Then only the runner checks those Jobs, and the agent log prints a warning.
+
+Give the agent and the workflow pods different service accounts, which is the default of the charts. The policy cannot tell them apart when they share one, and the agent log prints a warning.
 :::
 
 ### Values reference
@@ -95,6 +99,7 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 | `execution.additionalNamespaces.<ns>.allowedServiceAccounts` | `executionNamespaces[].allowedServiceAccounts` | `TESTKUBE_EXECUTION_ALLOWED_SERVICE_ACCOUNTS` (`ns=sa1\|sa2,ns2=*`) |
 | `executionAdmissionPolicy.enabled`                           | `executionAdmissionPolicy.enabled`             |                                                                     |
 | `executionAdmissionPolicy.protectedSecrets`                  | `executionAdmissionPolicy.protectedSecrets`    |                                                                     |
+| `executionAdmissionPolicy.sharedSecrets`                     | `executionAdmissionPolicy.sharedSecrets`       |                                                                     |
 | `legacyJobSecretsAccess` (temporary, for upgrades)           | `legacyJobSecretsAccess`                       |                                                                     |
 
 ### Limits
@@ -102,6 +107,7 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 - `*` in an allow list covers every service account of the namespace except the agent's own. When several runners share a namespace, `*` also covers the other runners' agent service accounts, so name the accounts instead.
 - When several releases in one namespace allow the same service account, and that account may create Jobs, add the execution service accounts of the other releases to each list too. Otherwise the admission policy of one release refuses the parallel workers and services of the other.
 - The admission policy protects only the Secrets that it knows. Add the names of others to `executionAdmissionPolicy.protectedSecrets`, or keep them in another namespace.
+- A pod with the token can change the configmaps of its namespace, including the image cache of the runner.
 
 ## Upgrade checklist {#upgrade-checklist}
 
@@ -120,7 +126,8 @@ On clusters older than Kubernetes 1.30, or when the chart is rendered without th
 Also note:
 
 - `legacyJobSecretsAccess: true` lets the execution service account read a Secret by name and delete Secrets again. Without it, images older than the chart fail every workflow with services.
-- The charts write credentials given as plain values, such as `runner.secret` or `cloud.key`, to a Secret named `<fullname>-agent-credentials`. The agent and MinIO restart once when they use such values.
+- The charts write credentials given as plain values, such as `runner.secret` or `cloud.key`, to a Secret named `<fullname>-agent-credentials`. The agent and MinIO restart once when they use such values, and again when a value changes. If a tool fills in placeholders after Helm renders the chart, a changed credential does not restart them, so restart them yourself.
+- An admission webhook that expects the default token mount in every pod may refuse a workflow pod without a token. Set `allowStepServiceAccountToken: true` on that runner.
 - Rerunning `testkube init demo` needs a CLI from the same release as the chart or later.
 - The agent gets a new role, `exec-agent-role-<release>`, in the runner chart. `exec-role-<release>` is now the narrowed role of the workflow pods.
 - Testkube reads the image pull secrets of parallel steps and services from files. It finds the ones named in an `imagePullSecrets` of the workflow (its pod, or the pod of a parallel step or service).
