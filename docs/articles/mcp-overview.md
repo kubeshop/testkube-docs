@@ -33,7 +33,7 @@ tests in a repository, authoring valid TestWorkflow YAML, diagnosing failed exec
 :::
 
 :::tip
-When used with agentic AI tools like GitHub Copilot with Claude Sonnet 4 in VS Code or Cursor, the Testkube MCP enables:
+When used with agentic AI tools like GitHub Copilot with Claude Sonnet 4 in VS Code or Grok Build (formerly Cursor), the Testkube MCP enables:
 
 - **Multi-step Problem Solving:** AI agents can run multiple tools in sequence to solve complex testing scenarios.
 - **Automated Debugging:** Runners can analyze failures, examine logs, and suggest fixes.
@@ -53,7 +53,7 @@ Choose the setup method that works best for you:
 - ✅ OAuth authentication — just log in via browser, no API keys needed
 - ✅ Always available
 - ✅ Best for remote access and team collaboration
-- ✅ Works with Claude Code, VS Code, Cursor, and other MCP clients
+- ✅ Works with Claude Code, VS Code, Grok Build, and other MCP clients
 
 **[Get Started with Hosted Endpoint →](./mcp-hosted)**
 
@@ -84,7 +84,7 @@ Run the MCP Server in a Docker container for containerized deployments.
 Once you've set up the Testkube MCP Server, configure your AI tools:
 
 - **[GitHub Copilot (VS Code)](./mcp-configuration#github-copilot-vs-code)**
-- **[Cursor](./mcp-configuration#cursor)**
+- **[Grok Build](./mcp-configuration#cursor)**
 - **[Claude Desktop](./mcp-configuration#claude)**
 - **[Custom MCP clients](./mcp-configuration)**
 

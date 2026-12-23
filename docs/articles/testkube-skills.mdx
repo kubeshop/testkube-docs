@@ -1,5 +1,5 @@
 ---
-description: Install the open source Testkube Agent Skills in Claude Code, GitHub Copilot, Codex or Cursor so a coding agent can discover tests, author TestWorkflow YAML, and run and diagnose executions.
+description: Install the open source Testkube Agent Skills in Claude Code, GitHub Copilot, Codex or Grok Build so a coding agent can discover tests, author TestWorkflow YAML, and run and diagnose executions.
 ---
 
 import Tabs from "@theme/Tabs";
@@ -15,7 +15,7 @@ the right one when it needs it.
 The skills are open source (MIT) and live at
 [github.com/kubeshop/testkube-skills](https://github.com/kubeshop/testkube-skills). They follow the
 [Agent Skills](https://agentskills.io) open standard, so they work with any compatible AI agent —
-including Claude Code, GitHub Copilot in VS Code, Codex, and Cursor.
+including Claude Code, GitHub Copilot in VS Code, Codex, and Grok Build (formerly Cursor).
 
 :::note
 Skills and the [Testkube MCP Server](/articles/mcp-overview) solve different halves of the same
@@ -198,9 +198,15 @@ invoked without a namespace prefix, for example `/testworkflow-author`.
 </TabItem>
 <TabItem value="copilot" label="VS Code / GitHub Copilot">
 
-Clone the repository somewhere outside your project, then copy the skill directories into your
-project's `.github/skills/` folder. Run this from the root of the project you want the skills
-available in:
+You need [GitHub CLI](https://cli.github.com) 2.94.0 or later, signed in with `gh auth login`. Run
+this from the root of the project you want the skills available in:
+
+```bash
+gh skill install kubeshop/testkube-skills --all --dir .github/skills
+```
+
+If you can't use the GitHub CLI or sign in to it, clone the repository somewhere outside your project, then copy the skill
+directories into your project's `.github/skills/` folder. Run this from the root of your project:
 
 ```bash
 git clone https://github.com/kubeshop/testkube-skills /tmp/testkube-skills
@@ -221,24 +227,30 @@ Copilot agent mode in VS Code.
 </TabItem>
 <TabItem value="codex" label="Codex">
 
-The repository ships a Codex marketplace manifest at `.agents/plugins/marketplace.json`, with the
-per-plugin manifest at `plugins/testkube-skills/.codex-plugin/plugin.json`.
+Run these in your terminal to add the marketplace and install the plugin:
 
-From a clone of the repository, enable the plugin through the Codex `/plugins` interface, or install
-it locally following the
-[Codex plugin build guide](https://developers.openai.com/codex/plugins/build).
-
-Codex caches plugins under `~/.codex/plugins/cache/testkube-skills/testkube-skills/local/`.
+```bash
+codex plugin marketplace add kubeshop/testkube-skills
+codex plugin add testkube-skills@testkube-skills
+```
 
 </TabItem>
-<TabItem value="cursor" label="Cursor">
+<TabItem value="cursor" label="Grok Build">
 
-The repository follows the official
-[cursor/plugin-template](https://github.com/cursor/plugin-template) layout: the marketplace manifest
-at `.cursor-plugin/marketplace.json` lists the plugin, and its own manifest lives at
+Grok Build, formerly Cursor, is a terminal tool and a desktop app. In the terminal, add the
+marketplace and install the plugin:
+
+```bash
+grok plugin marketplace add kubeshop/testkube-skills
+grok plugin install testkube-skills --trust
+```
+
+`--trust` confirms that you trust the repository. Without it, the install stops and asks for it.
+
+For the desktop app, follow the
+[Grok Build plugin guide](https://docs.grok.com/build/agents-window/reference/plugins). The
+repository ships the manifests the app reads: `.cursor-plugin/marketplace.json` and
 `plugins/testkube-skills/.cursor-plugin/plugin.json`.
-
-Point Cursor at this repository or marketplace to install `testkube-skills`.
 
 </TabItem>
 </Tabs>
@@ -311,7 +323,7 @@ executions, reading logs, and running workflows without shelling out to the CLI.
 - [Testkube MCP Server Overview](/articles/mcp-overview) — what the MCP Server offers and how to
   set it up
 - [Configuration Examples](/articles/mcp-configuration) — wiring the MCP Server into Claude Code,
-  Cursor, and VS Code
+  Grok Build, and VS Code
 
 For AI that runs inside Testkube rather than in your editor, see
 [Testkube AI](/articles/testkube-ai-overview) — Dashboard-based assistants, custom AI Agents, and

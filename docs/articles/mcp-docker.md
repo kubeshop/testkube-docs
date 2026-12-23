@@ -1,5 +1,5 @@
 ---
-description: Run the Testkube MCP Server from the `kubeshop/testkube-mcp-server` Docker image with an API token, and configure VS Code, Cursor, Claude Desktop and Claude Code to use it over stdio or shttp.
+description: Run the Testkube MCP Server from the `kubeshop/testkube-mcp-server` Docker image with an API token, and configure VS Code, Grok Build, Claude Desktop and Claude Code to use it over stdio or shttp.
 ---
 
 # Testkube MCP Server with Docker
@@ -41,7 +41,7 @@ export TK_ENV_ID="your_environment_id"
 
 The Testkube Docker MCP Server can run using both stdio and shttp transports - [Read More](/articles/mcp-cli#mcp-server-transport-modes)
 
-### VSCode / Cursor
+### VSCode / Grok Build (formerly Cursor) {#vscode--cursor}
 
 Using `stdio` transport:
 

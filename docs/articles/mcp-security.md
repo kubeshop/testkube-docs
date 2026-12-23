@@ -27,7 +27,7 @@ The hosted endpoint has no approval step of its own. Tools that change something
 
 ### OAuth (Recommended for Individual Users)
 
-The hosted MCP endpoint supports OAuth authentication via the [MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization). MCP clients like Claude Code, VS Code, and Cursor handle the OAuth flow automatically — you just see a browser popup to log in through your organization's identity provider (Google, GitHub, SAML, etc.).
+The hosted MCP endpoint supports OAuth authentication via the [MCP authorization spec](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization). MCP clients like Claude Code, VS Code, and Grok Build (formerly Cursor) handle the OAuth flow automatically. You just see a browser popup to log in through your organization's identity provider (Google, GitHub, SAML, etc.).
 
 **Advantages:**
 
@@ -106,7 +106,7 @@ When running MCP Server locally via CLI or Docker:
 - Your AI tool communicates with the local MCP Server process
 - Data flows: AI Tool ↔ Local MCP Server ↔ Testkube Control Plane
 
-The AI tool you're using (VS Code, Cursor, Claude Desktop, etc.) may send MCP data to its own LLM provider. Review your AI tool's privacy policies to understand how data is handled.
+The AI tool you're using (VS Code, Grok Build, Claude Desktop, etc.) may send MCP data to its own LLM provider. Review your AI tool's privacy policies to understand how data is handled.
 
 ## Access Control Best Practices
 

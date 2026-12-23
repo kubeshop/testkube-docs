@@ -24,7 +24,7 @@ This is the easiest way to get started with the Testkube MCP Server - no local i
 ## Prerequisites
 
 - **Access to a Testkube Environment** - You need an active Testkube organization and environment
-- **An AI tool that supports MCP** - Such as Claude Code, VS Code with GitHub Copilot, Cursor, or Claude Desktop
+- **An AI tool that supports MCP** - Such as Claude Code, VS Code with GitHub Copilot, Grok Build (formerly Cursor), or Claude Desktop
 
 ## Authentication
 
@@ -116,7 +116,7 @@ Add to your MCP settings (`~/Library/Application Support/Code/User/mcp.json` on 
 }
 ```
 
-### Cursor / Claude Desktop
+### Grok Build / Claude Desktop {#cursor--claude-desktop}
 
 These clients also support OAuth automatically. Add a remote MCP server with the endpoint URL — the client will handle the OAuth flow.
 
