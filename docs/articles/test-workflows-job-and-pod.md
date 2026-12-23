@@ -224,7 +224,7 @@ See the [Chainsaw Example](/articles/examples/chainsaw-basic) to see how a custo
 :::
 
 :::note
-A custom `serviceAccountName` must be allowed on the runner, which also refuses privileged pod settings by default. See [Kubernetes API Access and Pod Security](/articles/test-workflows-kubernetes-api-access).
+To limit the service accounts, volumes and privileges that workflows may use, see [Restrict workflow pods](/articles/test-workflows-kubernetes-api-access#restrict-workflow-pods).
 :::
 
 ### Example: Single Execution Per Node
