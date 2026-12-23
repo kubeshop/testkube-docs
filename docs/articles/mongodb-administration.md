@@ -1,11 +1,11 @@
 ---
-description: Connect a legacy MongoDB-based Testkube deployment to an external MongoDB instance, configure SSL connections and purge old data with TTL indexes.
+description: Connect a MongoDB-based Testkube Control Plane, or a runner that is being migrated to PostgreSQL, to an external MongoDB instance, configure SSL connections and purge old data with TTL indexes.
 ---
 
 # MongoDB administration
 
 :::note
-PostgreSQL is the primary database for current Testkube installations. This page is kept for teams that still operate MongoDB-based deployments or are preparing a migration to PostgreSQL.
+PostgreSQL is the primary database for current Testkube installations. This page is kept for teams that operate a MongoDB-based Control Plane. The standalone runner no longer runs on MongoDB: for a runner, these settings only matter as the source of the convert job, as [Migrating the Standalone Agent from MongoDB to PostgreSQL](/articles/install/mongo-to-postgres-migration) describes.
 :::
 
 ## Using an external MongoDB instance

@@ -1,28 +1,27 @@
 ---
-description: Move the Test Workflow execution history and numbering of a standalone agent from MongoDB to PostgreSQL with the convert job, with switchover steps, Helm values, flags and troubleshooting.
+description: Move the Test Workflow execution history and numbering of a standalone agent from MongoDB to PostgreSQL with the convert job, which is required because the agent no longer runs on MongoDB, with the switchover steps, the upgrade guard, Helm values, flags and troubleshooting.
 ---
 
 # Migrating the Standalone Agent from MongoDB to PostgreSQL
 
-PostgreSQL is the primary database for the Testkube agent, and MongoDB is kept only for
-existing deployments. Pointing an agent that has been running on MongoDB at PostgreSQL does
-not carry its data across: the new database starts empty, so `testkube get
-testworkflowexecution` stops returning any past Test Workflow execution, and execution
-numbering restarts at 1 and collides with the names of executions you already have.
+MongoDB is no longer supported for the standalone agent: starting with Runner Helm chart `v3.0.0`,
+the agent stores its data in PostgreSQL only. An agent configured with only a MongoDB
+connection string exits at startup, and the `testkube` chart installs PostgreSQL by default.
+An installation that still runs on MongoDB has to move its data to PostgreSQL before it can
+upgrade.
 
-The `convert` tool moves that data. It is a one-shot job you run during the cutover, either
-through the Helm chart or as a binary against the two databases directly.
+Pointing the agent at PostgreSQL does not carry the data across: the new database starts
+empty, so `testkube get testworkflowexecution` stops returning any past Test Workflow
+execution, and execution numbering restarts at 1 and collides with the names of executions you
+already have. The `convert` tool moves that data. It is a one-shot job that the chart runs
+during the cutover, and it also runs as a container against the two databases directly.
 
 :::note
 This page covers the **standalone agent** and its `testkube` chart. To migrate an on-prem
 Control Plane, use the separate control-plane utility described in
-[Mongo to Postgres Migration (Control Plane)](/articles/convert) — it migrates organizations, environments and
-credentials, none of which exist in a standalone agent.
-:::
-
-:::warning Version requirements
-Requires a chart version that ships the `convert` job, and an agent image on the matching
-version. If `convert.enabled` has no effect, the chart you installed predates the tool.
+[Mongo to Postgres Migration (Control Plane)](/articles/convert). It migrates organizations,
+environments and credentials, none of which exist in a standalone agent. The Control Plane still
+supports MongoDB.
 :::
 
 ## What the tool migrates
@@ -43,77 +42,80 @@ Everything else is deliberately out of scope, because MongoDB never held it:
 - **Cluster configuration**, including the cluster ID and telemetry settings, lives in a ConfigMap.
 - **The leader-election lease** has a one-minute lifetime and is reacquired on startup.
 
+## The upgrade guard
+
+When you upgrade a release whose agent still runs on MongoDB, the chart stops the upgrade
+instead of starting the agent on an empty PostgreSQL. With the new defaults
+(`mongodb.enabled: false`), that upgrade would also uninstall the bundled MongoDB that holds
+the data. The guard:
+
+- Fails an upgrade of a release whose agent still runs on MongoDB, unless the upgrade stops the
+  agent (`testkube-api.replicaCount=0` with autoscaling off), which is step 1 below.
+- Fails an upgrade that would uninstall the bundled MongoDB (`mongodb.enabled=false`) while the
+  agent still runs on it or the convert job is enabled.
+
+The error message, and the notes `helm upgrade` prints while MongoDB is still deployed, list
+the steps below with your release name and namespace filled in.
+
+:::warning Argo CD, `helm template` and dry runs
+The guard reads the cluster through Helm's `lookup` function, which returns nothing under
+`helm template`, Argo CD and client-side dry runs. There the guard never fires: a release still
+on MongoDB renders with the new defaults, the agent starts on an empty PostgreSQL, and Argo CD
+prunes the bundled MongoDB. Follow [the same steps in a values file](#the-same-steps-in-a-values-file)
+before you sync the new chart version.
+:::
+
 ## Before you start
 
 - Take a backup of the MongoDB database. The tool only reads from MongoDB, but a backup is
   what lets you retry the cutover from a known state.
-- Have PostgreSQL reachable from the cluster. The tool creates the database and applies the
-  schema itself if they do not exist yet.
+- Plan for downtime. The copy runs with the agent stopped, so nothing is written to MongoDB
+  while it runs: no execution is submitted, and no cron, trigger or webhook fires. Testkube is
+  unavailable from step 1 until step 3 completes, for as long as the copy takes.
 - Know roughly how many executions you have. `db.testworkflowresults.countDocuments({})`
   against MongoDB tells you what to expect in the reports below.
+- To estimate the copy time without downtime, rehearse it first against a copy of your data, as
+  [Running the convert tool outside the cluster](#running-the-convert-tool-outside-the-cluster)
+  describes.
 
-## Step 1: Add PostgreSQL alongside MongoDB
+The commands below use the release name `testkube` in the namespace `testkube`. Replace
+`<your values>` with the values files you install the release with.
 
-Configure both databases in your values. The `convert` job reads its connection details from
-the same values the agent uses, so there is nothing to configure twice.
+## Step 1: Stop the agent and deploy PostgreSQL
 
-```yaml title="values.yaml"
-testkube-api:
-  mongodb:
-    enabled: true
-    dsn: "mongodb://testkube-mongodb:27017"
-  postgresql:
-    # Leave disabled for now: the agent keeps writing to MongoDB until the final switch.
-    enabled: false
-    dsn: "postgresql://<USER>:<PASSWORD>@testkube-postgresql:5432/backend?sslmode=disable"
-
-# Deploy the bundled PostgreSQL, or point the DSN above at your own instance.
-postgresql:
-  enabled: true
-```
+Wait until no executions are running. Then stop the agent and deploy PostgreSQL next to
+MongoDB. `--wait` holds until PostgreSQL is ready, so the convert job can connect to it:
 
 ```bash
-helm upgrade --install testkube kubeshop/testkube \
-  --namespace testkube \
-  --values values.yaml
+helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
+  --set testkube-api.replicaCount=0 --set mongodb.enabled=true \
+  --set postgresql.enabled=true --set testkube-api.postgresql.enabled=true \
+  --wait --timeout=10m
+
+kubectl wait --for=delete pod -n testkube --timeout=10m \
+  -l app.kubernetes.io/name=api-server,app.kubernetes.io/instance=testkube
 ```
 
-## Step 2: Rehearse with a dry run
+If `testkube-api.autoscaling.enabled` is on, also set it to `false` for steps 1 and 2:
+autoscaling ignores `replicaCount`, and the guard does not count the agent as stopped.
 
-A dry run reads and converts every document without writing any data, so it reports exactly
-what a real run would migrate and surfaces any document it cannot handle.
+## Step 2: Copy the data
 
-```yaml title="values.yaml"
-convert:
-  enabled: true
-  dryRun: true
-```
+With the agent still stopped, run the convert job:
 
 ```bash
-helm upgrade --install testkube kubeshop/testkube \
-  --namespace testkube \
-  --values values.yaml
+helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
+  --set testkube-api.replicaCount=0 --set mongodb.enabled=true \
+  --set postgresql.enabled=true --set testkube-api.postgresql.enabled=true \
+  --set convert.enabled=true
 
-kubectl logs -n testkube -l app.kubernetes.io/name=testkube-convert -f
+kubectl wait --for=condition=complete job -n testkube --timeout=1h \
+  -l app.kubernetes.io/name=testkube-convert,app.kubernetes.io/instance=testkube
 ```
 
-:::note
-A dry run writes no data, but it does create the PostgreSQL database and apply the schema —
-the tool has to read its own progress table and count the target rows to report anything.
-:::
-
-## Step 3: Migrate the bulk of the history
-
-Set `dryRun` back to `false` and run it again. The agent is still serving from MongoDB at this
-point, so this pass takes no downtime however long it runs.
-
-```yaml title="values.yaml"
-convert:
-  enabled: true
-  dryRun: false
-```
-
-The job reports progress per batch and prints a summary when it finishes:
+Raise `--timeout` for a large history. Follow the job with
+`kubectl logs -n testkube -l app.kubernetes.io/name=testkube-convert -f`. It reports progress
+per batch and prints a summary when it finishes:
 
 ```text
 Executions: 12000/48000 migrated (12 batches, 0 failed, 0 skipped)
@@ -133,64 +135,38 @@ Records/second:       592.10
 ======================================================================
 ```
 
-## Step 4: Stop the agent and migrate the delta
+To check first what a real run would migrate, add `--set convert.dryRun=true` to the upgrade
+above. A dry run reads and converts every document without writing any data, and surfaces any
+document it cannot handle. Then run the step again without it.
 
-Executions created while step 3 was running are not in PostgreSQL yet, and executions that
-were still in progress when step 3 copied them hold an unfinished result there. Scale the
-agent down, then run the job once more. It copies the new executions and copies again every
-execution that has finished since, so each one carries its final status, steps and reports.
-Executions still running when you scale the agent down stay unfinished in PostgreSQL, and the
-agent picks them up again when it starts on PostgreSQL in step 5. This is the only part of the cutover that needs downtime, and it is short because the second
-pass resumes where the first stopped rather than starting over.
-
-```sh
-kubectl scale deployment testkube-api -n testkube --replicas=0
-```
-
-Trigger the job again — with `convert.enabled` still `true`, bump the release so a new job is
-created:
-
-```bash
-helm upgrade testkube kubeshop/testkube \
-  --namespace testkube \
-  --values values.yaml
-```
-
-## Step 5: Switch the agent to PostgreSQL
-
-Enable PostgreSQL, disable MongoDB, and turn the job off so it does not run again on the next
-upgrade.
-
-```yaml title="values.yaml"
-mongodb:
-  enabled: false # disable the bundled MongoDB subchart if you installed it via the chart
-
-testkube-api:
-  mongodb:
-    enabled: false
-  postgresql:
-    enabled: true
-    dsn: "postgresql://<USER>:<PASSWORD>@testkube-postgresql:5432/backend?sslmode=disable"
-
-convert:
-  enabled: false
-```
-
-```bash
-helm upgrade testkube kubeshop/testkube \
-  --namespace testkube \
-  --values values.yaml
-
-kubectl scale deployment testkube-api -n testkube --replicas=1
-```
-
-:::warning
-Set only one of the two. If both DSNs are configured, the agent uses PostgreSQL but still
-connects to MongoDB and applies migrations to it, which makes it look as though the cutover
-did not take effect.
+:::note
+A dry run writes no data, but it does create the PostgreSQL database and apply the schema: the
+tool has to read its own progress table and count the target rows to report anything.
 :::
 
-## Step 6: Confirm the cutover
+## Step 3: Start the agent on PostgreSQL
+
+Start the agent, keeping MongoDB until you have checked the data. If you turned
+`testkube-api.autoscaling.enabled` off for steps 1 and 2, turn it back on:
+
+```bash
+helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
+  --set mongodb.enabled=true \
+  --set postgresql.enabled=true --set testkube-api.postgresql.enabled=true
+```
+
+Leaving out `convert.enabled` turns the job off, so it does not run again on the next upgrade.
+
+:::warning Keep the PostgreSQL settings in your values files
+The `--set` flags above apply to these upgrades only. Before any later upgrade, put the final
+settings in the values files you upgrade with: `postgresql.enabled: true`,
+`testkube-api.postgresql.enabled: true` and the connection (`testkube-api.postgresql.dsn`, or
+`secretName` and `secretKey`), and remove any `enabled: false` an older values file sets for
+them. Otherwise an ordinary upgrade from those files can remove the bundled PostgreSQL or leave
+the agent without its database connection.
+:::
+
+## Step 4: Confirm the cutover
 
 The standalone agent has no dashboard of its own, so confirm from the CLI. The agent is
 reading from PostgreSQL by now, so anything it lists came across in the migration.
@@ -210,8 +186,8 @@ across: the new execution's name should continue the old numbering rather than e
 testkube run testworkflow <name>
 ```
 
-To confirm logs, artifacts and JUnit reports resolve — they stayed in object storage, and only
-their references were migrated — open an execution in the hosted read-only viewer:
+To confirm logs, artifacts and JUnit reports resolve (they stayed in object storage, and only
+their references were migrated), open an execution in the hosted read-only viewer:
 
 ```bash
 testkube view <executionName>
@@ -220,10 +196,105 @@ testkube view <executionName>
 See [Viewing Open Source Executions](/articles/viewing-oss-executions) for what that page
 shows.
 
+## Step 5: Remove MongoDB
+
+Once the data is checked, remove the bundled MongoDB:
+
+```bash
+helm upgrade testkube kubeshop/testkube -n testkube -f <your values> \
+  --set mongodb.enabled=false \
+  --set postgresql.enabled=true --set testkube-api.postgresql.enabled=true
+```
+
+Then drop the `mongodb` and `testkube-api.mongodb` settings from your values, and keep the
+PostgreSQL settings there, as step 3 describes. The agent ignores
+`testkube-api.mongodb`; only the convert job reads it.
+
+## The same steps in a values file
+
+For Argo CD or any other GitOps tool, apply the steps as values changes and sync after each
+one. Wait for each step to finish before the next one, as the commands above do.
+
+```yaml title="values.yaml (steps 1 and 2)"
+mongodb:
+  enabled: true # keep the bundled MongoDB until step 5
+
+postgresql:
+  enabled: true
+
+testkube-api:
+  replicaCount: 0 # the agent stays stopped until step 3
+  postgresql:
+    enabled: true
+    dsn: "postgresql://<USER>:<PASSWORD>@testkube-postgresql:5432/backend?sslmode=disable"
+
+convert:
+  enabled: true # step 2 only; leave it out in step 1
+```
+
+In step 3, remove `testkube-api.replicaCount` and `convert.enabled`, and keep the PostgreSQL
+settings. In step 5, set `mongodb.enabled: false`.
+
+## External databases
+
+- **External MongoDB:** leave `mongodb.enabled` off and set `testkube-api.mongodb.dsn` (or
+  `testkube-api.mongodb.secretName` and `secretKey`). The convert job reads its source from
+  there. For TLS, see [MongoDB administration][mongo-admin].
+- **External PostgreSQL:** leave `postgresql.enabled` off and set
+  `testkube-api.postgresql.dsn` (or `testkube-api.postgresql.secretName` and `secretKey`).
+
+The guard still applies to the agent: an upgrade fails until it stops the agent.
+
+## Releases installed from the `testkube-api` chart
+
+A release installed from the `testkube-api` chart directly, not through the `testkube` chart,
+has no convert job, so it runs the convert tool as a pod. The same guard stops an upgrade that
+would switch its agent from MongoDB to PostgreSQL unless the upgrade stops the agent
+(`replicaCount=0` with `autoscaling.enabled=false`: with autoscaling on, the chart leaves the
+replica count to the autoscaler, so `replicaCount=0` does not stop the agent):
+
+1. Wait until no executions are running, then stop the agent and set the PostgreSQL connection:
+
+   ```bash
+   helm upgrade testkube kubeshop/testkube-api -n testkube -f <your values> \
+     --set replicaCount=0 --set autoscaling.enabled=false --set postgresql.enabled=true \
+     --set postgresql.dsn=<PostgreSQL DSN> --wait --timeout=10m
+
+   kubectl wait --for=delete pod -n testkube --timeout=10m \
+     -l app.kubernetes.io/name=testkube-api,app.kubernetes.io/instance=testkube
+   ```
+
+   `--wait` can return while the old agent pods are still terminating, so wait until they are
+   deleted before you copy: an agent that still writes to MongoDB during the copy loses those
+   records. If you set `nameOverride`, use it in place of `testkube-api` in the label.
+
+2. Copy the data with the convert tool, with the agent stopped. It exits 0 once every record is copied and verified,
+   and a second run resumes where the first stopped:
+
+   ```bash
+   kubectl run testkube-convert -n testkube --rm -i --restart=Never \
+     --image=docker.io/kubeshop/testkube-convert:<version> \
+     --env=API_MONGO_DSN=<MongoDB DSN> --env=API_POSTGRES_DSN=<PostgreSQL DSN>
+   ```
+
+   The connection strings are visible in the pod spec while it runs. The
+   [flags](#command-line-flags) list the tool's other settings.
+
+3. Start the agent. If autoscaling was on, set `autoscaling.enabled=true` again:
+
+   ```bash
+   helm upgrade testkube kubeshop/testkube-api -n testkube -f <your values> \
+     --set postgresql.enabled=true --set postgresql.dsn=<PostgreSQL DSN>
+   ```
+
+   Then put `postgresql.enabled: true` and `postgresql.dsn` (or `postgresql.secretName` and
+   `postgresql.secretKey`) in the values files you upgrade with, and remove any
+   `postgresql.enabled: false` they set, so a later upgrade keeps the agent on PostgreSQL.
+
 ## Running the convert tool outside the cluster
 
-The same binary runs outside the cluster, which is useful for rehearsing a cutover against a
-copy of your data or for migrating without touching the Helm release.
+The same tool runs outside the cluster, which is useful for rehearsing a cutover against a
+copy of your data, without downtime.
 
 ```bash
 kubectl port-forward -n testkube svc/testkube-mongodb 27017:27017 &
@@ -248,10 +319,9 @@ The tool is built to be run more than once.
   transaction, so a job that is killed mid-run continues from the last committed batch instead
   of starting over or writing anything twice. The job's `backoffLimit` exists for this reason.
 - **Finished runs are cheap to repeat.** A second run copies only two kinds of executions: those
-  created since the last run, and those that were unfinished when copied and have
-  finished in MongoDB since. That is what makes the two-pass cutover above work. An execution
-  still unfinished in MongoDB is left alone, so after a cutover that followed step 4, a run
-  does not overwrite what the agent has written to PostgreSQL.
+  created since the last run, and those that were unfinished when copied and have finished in
+  MongoDB since. An execution still unfinished in MongoDB is left alone, so a run after the
+  cutover does not overwrite what the agent has written to PostgreSQL.
 - **Execution numbering never moves backwards.** Counters are merged, not overwritten, so
   re-running cannot hand an old number to a new execution.
 - **Starting over is explicit.** `--reset` discards everything already migrated and runs from
@@ -287,7 +357,8 @@ The tool is built to be run more than once.
 
 The job also accepts the usual `image`, `annotations`, `podAnnotations`, `serviceAccountName`,
 `podSecurityContext`, `containerSecurityContext`, `nodeSelector`, `affinity`, `tolerations` and
-`extraEnv` settings.
+`extraEnv` settings. It reads the MongoDB connection from `testkube-api.mongodb` and the
+PostgreSQL connection from `testkube-api.postgresql`.
 
 ### Command-line flags
 
@@ -314,6 +385,15 @@ See [MongoDB administration][mongo-admin] for the secret layout.
 
 ## Troubleshooting
 
+**The upgrade fails with "Testkube database guard".** The release's agent still runs on
+MongoDB, or the upgrade would remove the bundled MongoDB before the data is copied. Follow the
+steps in the message, which are the steps on this page.
+
+**The agent exits at startup saying MongoDB is no longer supported.** It has only a MongoDB
+connection string, from an older values file or from `extraEnvVars`. Set the PostgreSQL
+connection and move the data as this page describes. When both connection strings are set, the
+agent uses PostgreSQL and ignores the MongoDB one, with a warning.
+
 **The job exits non-zero but the summary looks complete.** Verification compares MongoDB
 against PostgreSQL and reports a mismatch as a warning plus a non-zero exit, so the report
 still prints. Read the `VERIFY:` lines at the end of the log.
@@ -327,7 +407,7 @@ finishes: its earlier copy stays in PostgreSQL, the summary reports `Recopy fail
 job exits non-zero on every run until the document is fixed.
 
 **The job runs again after the cutover.** The job is not a Helm hook, so it only runs when
-`convert.enabled` is `true`. Set it back to `false` once the migration is done.
+`convert.enabled` is `true`. Leave it out once the migration is done.
 
 **Nothing happens when the job runs a second time.** That is the expected outcome of a
 completed migration. To reload from scratch, see
@@ -336,8 +416,8 @@ completed migration. To reload from scratch, see
 ## Related topics
 
 - [The Testkube Agent](/articles/install/standalone-agent#database)
-- [Using an external MongoDB](/articles/mongodb-administration)
-- [Mongo to Postgres Migration](/articles/convert) — the control-plane equivalent
+- [MongoDB administration](/articles/mongodb-administration)
+- [Mongo to Postgres Migration](/articles/convert): the control-plane equivalent
 - [Upgrade and Uninstall](/articles/upgrade-uninstall)
 
 [mongo-admin]: /articles/mongodb-administration

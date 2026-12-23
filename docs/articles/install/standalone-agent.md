@@ -57,7 +57,7 @@ The following steps are required to install the Standalone Runner into a Kuberne
 
 - Create a Testkube namespace.
 - Deploy the Testkube API (see below).
-- Use PostgreSQL as the primary database for test results, with MongoDB still supported for legacy deployments, and Minio for artifact storage (optional; disable with --no-minio).
+- Use PostgreSQL as the database for test results (MongoDB is no longer supported, see [Database](#database)), and Minio for artifact storage (optional; disable with --no-minio).
 - In standalone mode, Testkube will listen and manage all the CRDs for TestWorkflows, Triggers, Webhooks, etc. inside the Testkube namespace. In connected mode (v2.7+), resources are managed by the Control Plane instead - [Read More](/articles/testkube-resource-management).
 
 Once installed you can verify your installation and check that Testkube is up and running with
@@ -151,17 +151,17 @@ Testkube can be configured to use different storage for test logs output that ca
 ```yaml
 ## Logs storage for Testkube API.
 logs:
-  ## where the logs should be stored there are 2 possible values : minio|mongo
+  ## where the logs should be stored: minio, or none to not keep them
   storage: "minio"
   ## if storage is set to minio then the bucket must be specified, if minio with s3 is used make sure to use a unique name
   bucket: "testkube-logs"
 ```
 
-When [mongo](https://www.mongodb.com/kubernetes) is specified, logs will be stored in a separate collection so the execution handling performance is not affected.
-
-When [minio](https://min.io/) is specified, logs will be stored as separate files in the configured bucket of the MinIO instance or the S3 bucket if MinIO is configured to work with S3.
+When [minio](https://min.io/) is specified, logs will be stored as separate files in the configured bucket of the MinIO instance or the S3 bucket if MinIO is configured to work with S3. When `none` is specified, execution logs are not kept.
 
 ### MongoDB upgrade from 8.0.13 to 8.2.5
+
+MongoDB is no longer supported for the standalone runner, and a bundled MongoDB is kept only as the source of the convert job that moves its data to PostgreSQL (see [Migrating the Standalone Agent from MongoDB to PostgreSQL](/articles/install/mongo-to-postgres-migration)). The chart that runs that job deploys MongoDB `8.2.5`, so an installation on an older MongoDB follows this upgrade path before it migrates.
 
 Starting with chart version `2.6.0`, MongoDB is upgraded to `8.2.3` and in the later versions to `8.2.5`. This is a **breaking change** for installations that are not already running MongoDB `8.0.x`, because MongoDB requires the upgrade path to go through `8.0` before moving to `8.2.x`.
 
@@ -261,7 +261,7 @@ postgresql:
       enabled: false
 ```
 
-If you are running a legacy MongoDB deployment on OpenShift, use the MongoDB security context settings in the [Helm chart values](https://github.com/kubeshop/helm-charts/blob/main/charts/testkube/values.yaml) instead.
+If you are migrating a MongoDB installation on OpenShift, keep its MongoDB security context settings from the [Helm chart values](https://github.com/kubeshop/helm-charts/blob/main/charts/testkube/values.yaml) until the migration is done.
 
 2. The Testkube Operator is deprecated and disabled by default. If your installation previously used it, ensure it is disabled in `values.yaml`:
 
@@ -280,9 +280,9 @@ By default, the bundled PostgreSQL instance is reachable at `testkube-postgresql
 
 ## Database
 
-PostgreSQL is the primary and default database for Testkube. New installations use PostgreSQL by default. For production environments, we strongly recommend using `CloudNativePG` instead of plain PostgreSQL, as it offloads much of the database management, and the installation of PostgreSQL by Bitnami will be deprecated by the end of 2026.
+PostgreSQL is the database of the Testkube runner, and new installations deploy it by default. For production environments, we strongly recommend using `CloudNativePG` instead of plain PostgreSQL, as it offloads much of the database management, and the installation of PostgreSQL by Bitnami will be deprecated by the end of 2026.
 
-If you are migrating from a legacy MongoDB deployment, disable MongoDB and enable PostgreSQL in your `values.yaml` file as shown below. Fresh installations already use PostgreSQL by default.
+MongoDB is no longer supported: starting with Runner Helm chart `v3.0.0`, the runner stores its data in PostgreSQL only, and it exits at startup when it has only a MongoDB connection. An installation still on MongoDB has to move its data first, and the chart stops an upgrade that would cut it off from that data. Follow [Migrating the Standalone Agent from MongoDB to PostgreSQL](/articles/install/mongo-to-postgres-migration).
 
 The operator-based path has two parts:
 
@@ -292,9 +292,6 @@ The operator-based path has two parts:
 To enable this, update your `values.yaml` as follows:
 
 ```yaml
-mongodb:
-  enabled: false #disables MongoDB chart installation
-
 cloudnative-pg:
   enabled: true #install the CloudNativePG operator
 
@@ -302,8 +299,6 @@ postgresqlCluster:
   enabled: true #creates a CloudNativePG Cluster resource
 
 testkube-api:
-  mongodb:
-    enabled: false #disable MongoDB connection for API
   postgresql:
     enabled: true #use Postgres as a database for API
 ```
