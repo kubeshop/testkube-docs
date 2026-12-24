@@ -409,6 +409,16 @@ A gate in a pipeline can, for example, read the evaluation of the release it's a
 The [Testkube MCP server](/articles/mcp-overview) lets an AI Agent or coding assistant read verdicts and manage gates. See
 [Quality Gates tools](/articles/mcp-tools#quality-gates).
 
+### Webhooks
+
+A [webhook](/articles/webhooks) can call your endpoint whenever an evaluation's verdict changes, for example to tell the
+release team that a gate became `blocked`. Subscribe it to one or more of `become-qualitygate-passed`,
+`become-qualitygate-blocked`, `become-qualitygate-pending` and `become-qualitygate-held`, and narrow it to one gate with
+the selector `qualitygate=<gate name>` or to one subject with a subject value such as `release=2.1`. An evaluation's first
+verdict sends no event. The Runners of the Environment call the webhook, so it needs a connected Runner with Testkube Agent
+2.18.0 or later. See [Events for Quality Gate Verdicts](/articles/webhooks#events-for-quality-gate-verdicts) for the
+payload and an example.
+
 ### GitOps
 
 A runner with the GitOps capability syncs `QualityGate` custom resources from its cluster, like the other Control Plane

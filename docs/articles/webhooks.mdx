@@ -1,5 +1,5 @@
 ---
-description: Create and configure Webhooks that send HTTP payloads on Test Workflow events, with payload templates and variables, supported event types, WebhookTemplates, URL masking and disabling.
+description: Create and configure Webhooks that send HTTP payloads on Test Workflow events and Quality Gate verdict changes, with payload templates and variables, supported event types, WebhookTemplates, URL masking and disabling.
 ---
 
 import Tabs from "@theme/Tabs";
@@ -88,6 +88,8 @@ kubectl apply -f webhook.yaml
 ### Resource Selector (labels)
 
 In order to limit webhook triggers to a specific resource, or resources, the Resource Selector can be used. It allows you to select the specific resource by label, or labels.
+
+For Test Workflow events, the selector matches the Test Workflow's labels. For Quality Gate events, it matches the gate's tags, the evaluation's subject and the gate's name; see [Events for Quality Gate Verdicts](#events-for-quality-gate-verdicts).
 
 <Tabs>
 <TabItem value="dash" label="Dashboard">
@@ -478,6 +480,68 @@ spec:
 </TabItem>
 </Tabs>
 
+### Events for Quality Gate Verdicts
+
+A [Quality Gate](/articles/quality-gates) evaluation has a verdict. Use these events to call a webhook when a verdict changes, for example to alert the release team when a gate becomes `blocked`:
+
+| Event                        | Testkube calls the webhook when an evaluation's verdict changes to |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `become-qualitygate-passed`  | `passed`                                                           |
+| `become-qualitygate-blocked` | `blocked`                                                          |
+| `become-qualitygate-pending` | `pending`                                                          |
+| `become-qualitygate-held`    | `held`                                                             |
+
+Keep these rules in mind:
+
+- Only a change sends an event. An evaluation's first verdict sends none, and neither does an update that keeps the verdict, such as a check that changes while the gate stays `blocked`.
+- The Control Plane decides the change and sends it to the Runners of the gate's Environment, which call the webhooks. A Runner that is not connected at that moment does not get the event. These events need Testkube Agent 2.18.0 or later.
+- Every connected Runner with webhooks calls the webhook, so with several Runners in the Environment it gets one call for each. The event `Id` is the same in every call, so you can drop the repeats.
+- The [Resource Selector](#resource-selector-labels) matches the gate rather than a Test Workflow. Its labels are the gate's `where` tags, then the evaluation's subject values (which win when a key is in both), then `qualitygate=<gate name>`. For example, `qualitygate=release` calls the webhook for the gate named `release` only, and `release=2.1` for every gate whose evaluation has that subject value.
+- The payload carries the change in `QualityGateVerdictChange` (see [QualityGateVerdictChange](#qualitygateverdictchange)), and `QualityGateURL` links to the gate in the Dashboard. It has no `TestWorkflowExecution`.
+
+This webhook sends a message when the `release` gate becomes blocked, with the checks that block it:
+
+<Tabs>
+<TabItem value="cli" label="CLI">
+
+Create the payload template in `template.json`:
+
+```json
+{
+  "text": "{{ .QualityGateVerdictChange.GateName }} is blocked for {{ .QualityGateVerdictChange.Subject }}: {{ .QualityGateVerdictChange.BlockingChecks }} {{ .QualityGateURL }}"
+}
+```
+
+Then create the webhook:
+
+```sh
+testkube create webhook --name release-gate-blocked --events become-qualitygate-blocked --selector qualitygate=release --payload-template template.json --uri <YOUR_ENDPOINT_URL>
+```
+
+</TabItem>
+
+<TabItem value="crd" label="Custom Resource">
+
+```yaml title="webhook.yaml"
+apiVersion: executor.testkube.io/v1
+kind: Webhook
+metadata:
+  name: release-gate-blocked
+  namespace: testkube
+spec:
+  uri: <YOUR_ENDPOINT_URL>
+  events:
+    - become-qualitygate-blocked
+  selector: qualitygate=release
+  payloadTemplate: |
+    {"text": "{{ .QualityGateVerdictChange.GateName }} is blocked for {{ .QualityGateVerdictChange.Subject }}: {{ .QualityGateVerdictChange.BlockingChecks }} {{ .QualityGateURL }}"}
+```
+
+</TabItem>
+</Tabs>
+
+In the Dashboard, the Quality Gate events are in the **Triggered events** list of an Environment with Quality Gates enabled.
+
 ## Supported Event Variables
 
 ### Event-specific variables
@@ -487,6 +551,7 @@ spec:
 - `ResourceId`
 - `Type_` - event Type (for example, `start-testworkflow`, `end-testworkflow-success`, etc. All available trigger events can be found in the [Supported Event types](#supported-event-types) section).
 - `TestWorkflowExecution` - Test Workflow execution details (example: [TestWorkflowExecution](#testworkflowexecution) section)
+- `QualityGateVerdictChange` - the verdict change of a Quality Gate evaluation, for the [Quality Gate events](#events-for-quality-gate-verdicts) (see [QualityGateVerdictChange](#qualitygateverdictchange))
 - `ClusterName` - cluster name
 - `Envs` (API-server ENV variables) - list of Testkube API-Server ENV variables
 
@@ -557,6 +622,23 @@ The object is empty for an execution that passes. It can also be empty for an ex
 
 The full TestWorkflowResult data model can be found [here](https://github.com/kubeshop/testkube/blob/main/pkg/api/v1/testkube/model_test_workflow_result.go).
 
+### QualityGateVerdictChange
+
+- `GateId` - Quality Gate ID
+- `GateName` - Quality Gate name (for example, `release`)
+- `EvaluationId` - ID of the evaluation whose verdict changed
+- `SnapshotId` - ID of the entry in the evaluation's history that changed the verdict; the event `Id` is the same
+- `Subject` - the evaluation's subject values (for example, `release: 2.1`)
+- `Tags` - the gate's `where` tags
+- `PreviousVerdict` - the verdict before the change: `passed`, `blocked`, `pending` or `held`
+- `Verdict` - the verdict after the change
+- `ComputedResult` - what the required checks decide before any waiver or hold: `passed`, `failed` or `pending`
+- `Waived` - `true` when a waiver made the verdict `passed`
+- `BlockingChecks` - names of the required checks that are failed, pending or have an error
+- `EvaluatedAt` - when the new verdict was decided
+
+[How the Verdict Is Decided](/articles/quality-gates#how-the-verdict-is-decided) explains each verdict. The full data model can be found [here](https://github.com/kubeshop/testkube/blob/main/pkg/api/v1/testkube/model_quality_gate_verdict_change.go).
+
 ### Additional Top-level Variables
 
 - `ExecutionCommand` - The CLI command to access the execution (example: `kubectl testkube get execution 6679893e3b11f4e4900e17a5`).
@@ -565,6 +647,7 @@ The full TestWorkflowResult data model can be found [here](https://github.com/ku
 - `ArtifactURL` - The Dashboard URL to look at the artifacts directly (example: `https://app.testkube.io/organization/tkcorg_9deb42dda2197657/environment/tkcenv_1145999f3c4d1115/dashboard/tests/git-zap-api-test/executions/6679893e3b11f4e4900e17a5/artifacts`).
 - `LogsCommand` - The CLI command to access the logs (example: `kubectl testkube get execution 6679893e3b11f4e4900e17a5 --logs-only`).
 - `LogsURL` - The Dashboard URL to look at the logs (example: `https://app.testkube.io/organization/tkcorg_9deb42dda2197657/environment/tkcenv_1145999f3c4d1115/dashboard/tests/git-zap-api-test/executions/6679893e3b11f4e4900e17a5/log-output`).
+- `QualityGateURL` - For a Quality Gate event, the Dashboard URL of the gate (example: `https://app.testkube.io/organization/tkcorg_9deb42dda2197657/environment/tkcenv_1145999f3c4d1115/dashboard/quality-gates/5b2f8f0e-6c1d-4d0a-9e57-1f3c2a7d9b44`).
 
 Make sure that the value `testkube-api.dashboardUri` in the helm-charts is set to `app.testkube.io`, or your remote Dashboard URL, so that the variables above can be populated with the correct values.
 
