@@ -12,6 +12,19 @@ This is the changelog for the Testkube Control Plane, latest releases are on top
 - **Doc updates** focus on major changes to the documentation
   :::
 
+## Patch Release v2.17.1 (2026-12-24)
+
+Control Plane only. The Control Plane is available in Helm chart `v2.340.1`; the Runner stays on `v2.17.0`.
+
+### Security
+
+- The dashboard image now uses nginx 1.30.9, which fixes CVE-2026-132779, CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135 and CVE-2026-141138.
+- Upgraded the packages bundled in the dashboard image to address known CVEs, including Node.js, OpenSSL, SQLite and BusyBox.
+
+### Fixes
+
+- The dashboard no longer logs you out when several requests or browser tabs refresh your session at the same time.
+
 ## Release v2.17.0 (2026-12-15)
 
 > AI Agents inside Test Workflows, Quality Gates, maintenance mode, and a new navigation.
