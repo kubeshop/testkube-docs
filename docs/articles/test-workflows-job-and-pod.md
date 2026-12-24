@@ -223,6 +223,10 @@ pod:
 See the [Chainsaw Example](/articles/examples/chainsaw-basic) to see how a custom ServiceAccount can be used.
 :::
 
+:::note
+To limit the service accounts, volumes and privileges that workflows may use, see [Restrict workflow pods](/articles/test-workflows-kubernetes-api-access#restrict-workflow-pods).
+:::
+
 ### Example: Single Execution Per Node
 
 You can design Kubernetes' [**Affinity and anti-affinity**](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity) to choose where the pod should be scheduled.
