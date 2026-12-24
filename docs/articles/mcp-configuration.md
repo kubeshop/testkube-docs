@@ -1,5 +1,5 @@
 ---
-description: Configuration snippets for connecting GitHub Copilot in VS Code, Cursor, Claude Desktop and Claude Code to the Testkube MCP Server through the hosted endpoint, CLI or Docker, with example prompts.
+description: Configuration snippets for connecting GitHub Copilot in VS Code, Grok Build, Claude Desktop and Claude Code to the Testkube MCP Server through the hosted endpoint, CLI or Docker, with example prompts.
 ---
 
 # Testkube MCP Server Configuration Examples
@@ -105,13 +105,13 @@ Show me the logs, check for any artifacts, and suggest what might be wrong.
 We recommend using **Claude Sonnet 4** with GitHub Copilot for the most sophisticated reasoning capabilities.
 :::
 
-## Cursor
+## Grok Build {#cursor}
 
-Cursor provides powerful AI assistance with built-in MCP support.
+The Grok Build desktop app, formerly Cursor, provides powerful AI assistance with built-in MCP support.
 
 ### Using the Hosted Endpoint (Recommended)
 
-Add the hosted endpoint configuration to your Cursor MCP settings. Cursor signs in with OAuth when you leave out `headers`; to use an API token instead, keep them:
+Add the hosted endpoint configuration to your Grok Build MCP settings. Grok Build signs in with OAuth when you leave out `headers`; to use an API token instead, keep them:
 
 ```json
 {
@@ -132,7 +132,7 @@ Replace `tkcorg_YOUR_ORG_ID`, `tkcenv_YOUR_ENV_ID`, and `YOUR_API_TOKEN_HERE` wi
 
 ### Using the CLI
 
-Add Testkube server configuration to your Cursor MCP settings:
+Add Testkube server configuration to your Grok Build MCP settings:
 
 ```json
 {

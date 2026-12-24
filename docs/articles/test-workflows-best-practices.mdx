@@ -591,7 +591,7 @@ args:
 ```
 
 - Use `--reporter junit` with `--reporter-options mochaFile=...` for [JUnit output](/articles/test-workflows-reports).
-- Use the `official/cypress/v1` [template](/articles/test-workflow-templates) with the [`shards.testFiles`](/articles/test-workflows-matrix-and-sharding) option for parallelism.
+- To split tests across workers, run Cypress in a `parallel` step with `maxCount` and [`shards.testFiles`](/articles/test-workflows-matrix-and-sharding), and pass each worker its files with `--spec '{{ join(shard.testFiles, ",") }}'`. The `official/cypress/v1` [template](/articles/test-workflow-templates) does not split tests by itself.
 
 ### JMeter
 

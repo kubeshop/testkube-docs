@@ -14,7 +14,7 @@ If you don't want to install the CLI locally, consider using the [Hosted MCP End
 
 - **Testkube CLI installed** - [Installation Guide](/articles/install/cli)
 - **Access to a Testkube Environment** - The MCP Server requires you to have access to a Testkube Environment.
-- **An AI tool that supports MCP** - Such as VS Code with GitHub Copilot, Cursor, Claude Desktop or Gemini CLI.
+- **An AI tool that supports MCP** - Such as VS Code with GitHub Copilot, Grok Build (formerly Cursor), Claude Desktop or Gemini CLI.
 
 ## Step 1: Authenticate
 
@@ -64,7 +64,7 @@ it with your tool(s) as described below.
 Testkube MCP works with any tool that supports the Model Context Protocol standard, including:
 
 - **GitHub Copilot** (with Agent mode in VS Code)
-- **Cursor**
+- **Grok Build**
 - **Claude Desktop**
 - **Custom MCP clients**
 
@@ -192,7 +192,7 @@ The Testkube MCP Server running from the CLI supports two transport modes for co
 **Use cases:**
 
 - Local development environments
-- Desktop AI applications (Claude Desktop, Cursor)
+- Desktop AI applications (Claude Desktop, Grok Build)
 - VS Code with GitHub Copilot
 - Most MCP-compatible tools
 
