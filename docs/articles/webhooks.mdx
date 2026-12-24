@@ -508,7 +508,7 @@ Create the payload template in `template.json`:
 
 ```json
 {
-  "text": "{{ .QualityGateVerdictChange.GateName }} is blocked for {{ .QualityGateVerdictChange.Subject }}: {{ .QualityGateVerdictChange.BlockingChecks }} {{ .QualityGateURL }}"
+  "text": {{ printf "%s is blocked for %v: %v %s" .QualityGateVerdictChange.GateName .QualityGateVerdictChange.Subject .QualityGateVerdictChange.BlockingChecks .QualityGateURL | toJson }}
 }
 ```
 
@@ -534,7 +534,7 @@ spec:
     - become-qualitygate-blocked
   selector: qualitygate=release
   payloadTemplate: |
-    {"text": "{{ .QualityGateVerdictChange.GateName }} is blocked for {{ .QualityGateVerdictChange.Subject }}: {{ .QualityGateVerdictChange.BlockingChecks }} {{ .QualityGateURL }}"}
+    {"text": {{ printf "%s is blocked for %v: %v %s" .QualityGateVerdictChange.GateName .QualityGateVerdictChange.Subject .QualityGateVerdictChange.BlockingChecks .QualityGateURL | toJson }} }
 ```
 
 </TabItem>
