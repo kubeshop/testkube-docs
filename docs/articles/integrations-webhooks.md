@@ -25,6 +25,9 @@ The **Create a Webhook** modal displays:
 - **Name** – Unique identifier that must represent a valid Kubernetes name, as Webhooks are stored as Custom Resource Definitions (CRDs) in your cluster.
 - **Resource Identifier** – The _who_ watched, such as a specific test. Resources follow the official Kubernetes selector pattern. Multiple selectors are grouped by the **AND** operator.
 - **Triggered events** – The _what_ or specific Kubernetes action that causes the Testkube Webhook to run, such as a _Failed_ test status.
+  In an Environment with [Quality Gates](/articles/quality-gates) enabled, the list also has the events for a change of a gate's
+  verdict, such as `become-qualitygate-blocked`; the **?** next to **Resource Identifier** says what the selector matches for
+  them. See [Events for Quality Gate Verdicts](/articles/webhooks#events-for-quality-gate-verdicts).
 
 **EXAMPLE**
 
