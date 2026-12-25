@@ -1,5 +1,5 @@
 ---
-description: Reference for the Kubernetes Events Testkube emits for TestWorkflow executions and resource lifecycle changes, with the Helm value that enables them, their structure and kubectl queries.
+description: Reference for the Kubernetes Events Testkube emits for TestWorkflow executions, resource lifecycle changes and Quality Gate verdict changes, with the Helm value that enables them, their structure and kubectl queries.
 ---
 
 # Kubernetes Events
@@ -52,6 +52,15 @@ Testkube emits Kubernetes Events for the following event types:
 | `updated`  | `updated` | A Testkube resource was updated |
 | `deleted`  | `deleted` | A Testkube resource was deleted |
 
+### Quality Gate Verdict Events
+
+| Event Type                   | Action    | Description                                 |
+| ---------------------------- | --------- | ------------------------------------------- |
+| `become-qualitygate-passed`  | `passed`  | A Quality Gate's verdict changed to passed  |
+| `become-qualitygate-blocked` | `blocked` | A Quality Gate's verdict changed to blocked |
+| `become-qualitygate-pending` | `pending` | A Quality Gate's verdict changed to pending |
+| `become-qualitygate-held`    | `held`    | A Quality Gate's verdict changed to held    |
+
 ### Supported resource types
 
 Not all event types apply to every resource. Events are emitted as follows:
@@ -67,6 +76,8 @@ Not all event types apply to every resource. Events are emitted as follows:
 
   For **TestWorkflow** and **TestWorkflowTemplate** lifecycle events, **InvolvedObject** points to the specific resource so you can correlate by name and namespace. For **Trigger**, **Webhook**, and **WebhookTemplate** lifecycle events, **InvolvedObject** is a generic Testkube object; use the event **Name**, **Reason**, and **Message** together with your own tooling or labels to correlate with a particular resource.
 
+- **Quality Gate verdict events** are emitted when the verdict of a [Quality Gate](/articles/quality-gates) evaluation changes; the first verdict of an evaluation emits none. The Control Plane decides the change and sends it to the connected Runners, so each Runner with the webhooks capability writes one Event in its own namespace. The **InvolvedObject** names the Quality Gate, which lives in the Control Plane rather than in the cluster. These are the same changes that [Quality Gate webhooks](/articles/webhooks#events-for-quality-gate-verdicts) receive.
+
 :::warning As of Testkube 2.7.0
 In 2.7.0, resources are stored in the Control Plane database. Kubernetes lifecycle events (and similarly [CDEvents](/articles/cd-events) and webhooks for resource lifecycle) are **not** emitted when workflows or other resources are created, updated, or deleted via the Control Plane (e.g. the dashboard). See the [Changelog — v2.7.0](/changelog#monthly-release-v270-2026-03-04) for details and the planned fix in the next monthly release.
 :::
@@ -75,18 +86,18 @@ In 2.7.0, resources are stored in the Control Plane database. Kubernetes lifecyc
 
 Each Kubernetes Event created by Testkube has the following structure:
 
-| Field                   | Value                                                                                                                                                                                                                                                                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Name**                | `testkube-event-<event-id>`                                                                                                                                                                                                                                                                                                                  |
-| **Namespace**           | The Testkube runner namespace                                                                                                                                                                                                                                                                                                                |
-| **Type**                | `Normal`                                                                                                                                                                                                                                                                                                                                     |
-| **Reason**              | The Testkube event type (e.g. `start-testworkflow`)                                                                                                                                                                                                                                                                                          |
-| **Action**              | A human-readable action (e.g. `started`)                                                                                                                                                                                                                                                                                                     |
-| **Message**             | `executionId=<execution-id>` for workflow executions                                                                                                                                                                                                                                                                                         |
-| **ReportingController** | `testkube.io/services`                                                                                                                                                                                                                                                                                                                       |
-| **ReportingInstance**   | `testkube.io/services/testkube-api-server`                                                                                                                                                                                                                                                                                                   |
-| **InvolvedObject**      | For **TestWorkflow execution events**: references the TestWorkflow resource (name, namespace, labels). For **TestWorkflow** and **TestWorkflowTemplate** lifecycle events: references the specific resource (name, namespace). For **Trigger**, **Webhook**, and **WebhookTemplate** lifecycle events: references a generic Testkube object. |
-| **Labels**              | For workflow execution events: inherited from the TestWorkflow's labels. For lifecycle events: not set from the resource.                                                                                                                                                                                                                    |
+| Field                   | Value                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Name**                | `testkube-event-<event-id>`                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Namespace**           | The Testkube runner namespace                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **Type**                | `Normal`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Reason**              | The Testkube event type (e.g. `start-testworkflow`)                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Action**              | A human-readable action (e.g. `started`)                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Message**             | `executionId=<execution-id>` for workflow executions; `evaluationId=<evaluation-id> <previous verdict>-><verdict>` for Quality Gate verdict events                                                                                                                                                                                                                                                                                                  |
+| **ReportingController** | `testkube.io/services`                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **ReportingInstance**   | `testkube.io/services/testkube-api-server`                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **InvolvedObject**      | For **TestWorkflow execution events**: references the TestWorkflow resource (name, namespace, labels). For **TestWorkflow** and **TestWorkflowTemplate** lifecycle events: references the specific resource (name, namespace). For **Trigger**, **Webhook**, and **WebhookTemplate** lifecycle events: references a generic Testkube object. For **Quality Gate verdict events**: kind `QualityGate` with the gate's name, in the Runner namespace. |
+| **Labels**              | For workflow execution events: inherited from the TestWorkflow's labels. For lifecycle events: not set from the resource. For Quality Gate verdict events: the gate's `where.tags`, the evaluation's subject values and `qualitygate=<gate name>`, the labels a webhook selector matches, with characters Kubernetes does not allow in a label replaced.                                                                                            |
 
 ## Querying Events
 
@@ -94,6 +105,12 @@ To see Testkube events in your cluster, run:
 
 ```sh
 kubectl get events -n testkube --field-selector reportingComponent=testkube.io/services
+```
+
+To see only the Quality Gate verdict events, filter on the kind of the involved object:
+
+```sh
+kubectl get events -n testkube --field-selector involvedObject.kind=QualityGate
 ```
 
 You can also use `kubectl describe` to see full event details:
