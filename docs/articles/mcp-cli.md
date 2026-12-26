@@ -207,24 +207,20 @@ The Testkube MCP Server running from the CLI supports two transport modes for co
 
 **Network-based transport** - Uses streaming HTTP for communication over the network.
 
-**Configuration:**
+In this mode you start the MCP Server yourself, and MCP clients connect to its URL with a bearer token. See
+[Authenticating shttp Clients](#authenticating-shttp-clients) for the token.
+
+**Client configuration:**
 
 ```json
 {
   "servers": {
     "testkube": {
-      "command": "testkube",
-      "args": [
-        "mcp",
-        "serve",
-        "--transport",
-        "shttp",
-        "--shttp-host",
-        "localhost",
-        "--shttp-port",
-        "8080"
-      ],
-      "type": "shttp"
+      "type": "http",
+      "url": "http://localhost:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_SHTTP_AUTH_TOKEN"
+      }
     }
   }
 }
@@ -254,7 +250,7 @@ The Testkube MCP Server running from the CLI supports two transport modes for co
 testkube mcp serve
 ```
 
-**shttp mode:**
+**shttp mode** (needs `TK_MCP_SHTTP_AUTH_TOKEN`, see [below](#authenticating-shttp-clients)):
 
 ```bash
 testkube mcp serve --transport shttp --shttp-host localhost --shttp-port 8080
@@ -267,8 +263,42 @@ testkube mcp serve --transport shttp --shttp-host localhost --shttp-port 8080 --
 ```
 
 :::tip
-When starting the MCP Server with shttp - the mcp endpoint is available at `http://{shttp-host}:{shttp-port}/mcp`
+When starting the MCP Server with shttp - the mcp endpoint is available at `http://{shttp-host}:{shttp-port}/mcp`, or at `https://` with TLS.
 :::
+
+### Authenticating shttp Clients
+
+Since version 2.15.0, the MCP Server only starts in shttp mode when the `TK_MCP_SHTTP_AUTH_TOKEN` environment variable is
+set, and it answers requests without that token with HTTP 401. stdio mode and the [hosted endpoint](./mcp-hosted) don't use
+this token.
+
+1. Generate a token once, and store it in your secret manager:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
+2. Set it in the environment of the MCP Server before you start it:
+
+   ```bash
+   export TK_MCP_SHTTP_AUTH_TOKEN=<your-shttp-auth-token>
+   testkube mcp serve --transport shttp
+   ```
+
+3. Configure each MCP client to send `Authorization: Bearer <your-shttp-auth-token>` with every request.
+
+This token only protects the connection between your MCP clients and the MCP Server. It must differ from your Testkube API
+token, which the MCP Server still uses to call Testkube.
+
+:::warning
+Every client with the token acts with the Testkube identity and permissions the MCP Server was started with. Use the
+[hosted endpoint](./mcp-hosted) if each user needs their own permissions.
+:::
+
+To replace the token, change the environment variable, restart the MCP Server and update your clients.
+
+By default, the MCP Server only accepts connections from the machine it runs on. To accept connections from other machines,
+set `--shttp-host 0.0.0.0` and use TLS, either with the `--shttp-tls` flags or with a proxy in front of the MCP Server.
 
 ### Transport Mode Selection
 
@@ -279,7 +309,7 @@ Choose the transport mode based on your use case:
 | Local development      | stdio            | Simple, secure, no network setup        |
 | Desktop AI tools       | stdio            | Native support, better performance      |
 | Docker containers      | shttp            | Network accessible, container-friendly  |
-| Remote AI tools        | shttp            | Network communication required          |
+| Remote AI tools        | shttp + TLS      | Network communication required          |
 | Production deployments | shttp + TLS      | Secure, scalable, enterprise-ready      |
 | CI/CD pipelines        | shttp            | Network accessible, automation-friendly |
 
@@ -299,6 +329,7 @@ export TK_DASHBOARD_URL=https://app.testkube.io
 testkube mcp serve
 
 # For shttp mode
+export TK_MCP_SHTTP_AUTH_TOKEN=<your-shttp-auth-token>
 testkube mcp serve --transport shttp --shttp-host 0.0.0.0 --shttp-port 8080
 ```
 
@@ -315,7 +346,7 @@ testkube mcp serve --transport shttp --shttp-host 0.0.0.0 --shttp-port 8080
 - Network accessible - consider firewall rules
 - Streaming communication enables real-time updates
 - Use TLS for production deployments
-- Consider authentication for multi-user environments
+- Every request needs the [shttp auth token](#authenticating-shttp-clients), and all clients share the MCP Server's Testkube permissions
 - Monitor network access logs
 
 ### Troubleshooting Transport Issues
@@ -328,6 +359,8 @@ testkube mcp serve --transport shttp --shttp-host 0.0.0.0 --shttp-port 8080
 
 **shttp mode issues:**
 
+- If the MCP Server doesn't start, check that `TK_MCP_SHTTP_AUTH_TOKEN` is set, has no spaces and differs from your Testkube API token
+- For HTTP 401 responses, check that the client sends `Authorization: Bearer <your-shttp-auth-token>`
 - Check network connectivity to the MCP server
 - Verify firewall rules allow the configured port
 - For TLS issues, verify certificate validity
@@ -342,8 +375,8 @@ testkube mcp serve --debug
 # Test shttp mode
 testkube mcp serve --transport shttp --shttp-host localhost --shttp-port 8080 --debug
 
-# Check if server is running (shttp mode)
-curl http://localhost:8080/health
+# Check if server is running (shttp mode): it answers 401 without the token
+curl -i http://localhost:8080/mcp
 ```
 
 ## Troubleshooting

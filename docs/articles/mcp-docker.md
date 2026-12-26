@@ -35,7 +35,28 @@ export TK_ENV_ID="your_environment_id"
 
 - `TK_CONTROL_PLANE_URL` - Testkube API URL (default: https://api.testkube.io), override this for on-prem deployments.
 - `TK_DASHBOARD_URL` - Testkube dashboard URL (auto-derived from control plane URL).
-- `TK_DEBUG` - Enable debug output (default: false).
+- `TK_MCP_SHTTP_AUTH_TOKEN` - The token MCP clients must send, required with the `shttp` transport. See [Running with shttp](#running-with-shttp).
+
+### Running with shttp
+
+The container uses stdio unless you pass `--transport=shttp`. With shttp, it only starts when `TK_MCP_SHTTP_AUTH_TOKEN` is set
+to a token you generate, which must differ from `TK_ACCESS_TOKEN`. See
+[Authenticating shttp Clients](/articles/mcp-cli#authenticating-shttp-clients) for how to create and use it.
+
+```bash
+export TK_MCP_SHTTP_AUTH_TOKEN="your_shttp_auth_token"
+
+docker run --rm -p 127.0.0.1:8080:8080 \
+  -e TK_ACCESS_TOKEN \
+  -e TK_ORG_ID \
+  -e TK_ENV_ID \
+  -e TK_MCP_SHTTP_AUTH_TOKEN \
+  kubeshop/testkube-mcp-server:latest \
+  --transport=shttp --shttp-host=0.0.0.0
+```
+
+`--shttp-host=0.0.0.0` is needed because the MCP Server otherwise only accepts connections from inside the container.
+`-p 127.0.0.1:8080:8080` keeps the port private to your machine. To let other machines connect, use TLS.
 
 ## MCP Client Configuration
 
@@ -65,23 +86,17 @@ Using `stdio` transport:
 }
 ```
 
-Using `shttp` transport:
+Using `shttp` transport, [start the container](#running-with-shttp) first, then connect to its URL:
 
-<!-- prettier-ignore -->
 ```json
 {
   "servers": {
     "testkube": {
-      "command": "docker",
-      "args": [
-        "run", "--rm", "-p", "8080:8080",
-        "-e", "TK_ACCESS_TOKEN=${TK_ACCESS_TOKEN}",
-        "-e", "TK_ORG_ID=${TK_ORG_ID}",
-        "-e", "TK_ENV_ID=${TK_ENV_ID}",
-        "kubeshop/testkube-mcp-server:latest",
-        "mcp", "serve", "--transport=shttp"
-      ],
-      "type": "shttp"
+      "type": "http",
+      "url": "http://localhost:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_SHTTP_AUTH_TOKEN"
+      }
     }
   }
 }
@@ -110,27 +125,7 @@ Using `stdio` transport:
 }
 ```
 
-Using `shttp` transport:
-
-<!-- prettier-ignore -->
-```json
-{
-  "mcpServers": {
-    "testkube": {
-      "command": "docker",
-      "args": [
-        "run", "--rm", "-p", "8080:8080",
-        "-e", "TK_ACCESS_TOKEN=${TK_ACCESS_TOKEN}",
-        "-e", "TK_ORG_ID=${TK_ORG_ID}",
-        "-e", "TK_ENV_ID=${TK_ENV_ID}",
-        "kubeshop/testkube-mcp-server:latest",
-        "mcp", "serve",
-        "--transport=shttp"
-      ]
-    }
-  }
-}
-```
+`claude_desktop_config.json` only supports `stdio` servers.
 
 ### Claude Code Configuration
 
@@ -151,6 +146,8 @@ claude mcp add testkube -- docker run --rm -i \
 1. **Authentication Errors**: Verify `TK_ACCESS_TOKEN`, `TK_ORG_ID`, and `TK_ENV_ID` are correct.
 2. **Network Issues**: Check `TK_CONTROL_PLANE_URL` is accessible.
 3. **Permission Errors**: Ensure environment variables are properly set and the provided token has the correct role(s).
+4. **The container exits with `--transport=shttp`**: Set `TK_MCP_SHTTP_AUTH_TOKEN` to a value without spaces that differs from `TK_ACCESS_TOKEN`.
+5. **HTTP 401 responses over shttp**: Check that the client sends `Authorization: Bearer` with the value of `TK_MCP_SHTTP_AUTH_TOKEN`.
 
 ### Debug Mode
 
@@ -161,8 +158,7 @@ docker run --rm -it \
   -e TK_ACCESS_TOKEN="$TK_ACCESS_TOKEN" \
   -e TK_ORG_ID="$TK_ORG_ID" \
   -e TK_ENV_ID="$TK_ENV_ID" \
-  -e TK_DEBUG=true \
-  kubeshop/testkube-mcp-server:latest
+  kubeshop/testkube-mcp-server:latest --debug
 ```
 
 ## Image Tags
