@@ -60,7 +60,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r1</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r1</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.290%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>23rd percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>22nd percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -94,7 +94,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r1</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r1</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.449%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>41st percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>40th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -145,7 +145,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r2</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r2</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.518%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>46th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>45th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -213,7 +213,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r1</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r1</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.305%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>25th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>24th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -299,7 +299,7 @@ RUN set -eux; \
 <tr><td>Affected range</td><td><code>>=1.27.0-0<br/><1.27.5</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.27.5</code></td></tr>
 <tr><td>EPSS Score</td><td><code>1.142%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>69th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>68th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -316,7 +316,7 @@ When using the ReportErrorsWithLegacySemantics(true) option (always set by encod
 <tr><td>Affected range</td><td><code>>=1.27.0-0<br/><1.27.5</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.27.5</code></td></tr>
 <tr><td>EPSS Score</td><td><code>1.142%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>69th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>68th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -447,7 +447,7 @@ Under certain circumstances, an HTTPS proxy could observe the content of HTTPS r
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r24</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r24</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.357%</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.358%</code></td></tr>
 <tr><td>EPSS Percentile</td><td><code>31st percentile</code></td></tr>
 </table>
 
@@ -465,7 +465,7 @@ Under certain circumstances, an HTTPS proxy could observe the content of HTTPS r
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r24</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r24</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.312%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>26th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>25th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -481,8 +481,8 @@ Under certain circumstances, an HTTPS proxy could observe the content of HTTPS r
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.37.0-r24</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.37.0-r24</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.207%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>11th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.216%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>12th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>

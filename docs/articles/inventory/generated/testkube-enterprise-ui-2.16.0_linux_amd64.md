@@ -90,7 +90,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;26.15.0-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>26.15.0-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.463%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>42nd percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>41st percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -192,7 +192,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;26.15.0-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>26.15.0-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.387%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>35th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>34th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -243,7 +243,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;26.15.0-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>26.15.0-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.450%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>41st percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>40th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -260,7 +260,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;26.15.0-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>26.15.0-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.803%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>59th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>58th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -367,7 +367,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r2</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r2</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.518%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>46th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>45th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -491,7 +491,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.5.9-r2</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.5.9-r2</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.518%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>46th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>45th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -598,7 +598,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.54.1-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.54.1-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.274%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>21st percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>20th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -683,7 +683,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;3.54.1-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>3.54.1-r0</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.344%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>30th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>29th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -789,7 +789,7 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r12</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r12</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.357%</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.358%</code></td></tr>
 <tr><td>EPSS Percentile</td><td><code>31st percentile</code></td></tr>
 </table>
 
@@ -807,7 +807,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r11</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r11</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.312%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>26th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>25th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -823,8 +823,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r13</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r13</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.207%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>11th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.216%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>12th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -896,7 +896,7 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r12</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r12</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.357%</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.358%</code></td></tr>
 <tr><td>EPSS Percentile</td><td><code>31st percentile</code></td></tr>
 </table>
 
@@ -914,7 +914,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r11</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r11</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.312%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>26th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>25th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -930,8 +930,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r13</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r13</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.207%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>11th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.216%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>12th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -1003,7 +1003,7 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r12</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r12</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.357%</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.358%</code></td></tr>
 <tr><td>EPSS Percentile</td><td><code>31st percentile</code></td></tr>
 </table>
 
@@ -1021,7 +1021,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r11</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r11</code></td></tr>
 <tr><td>EPSS Score</td><td><code>0.312%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>26th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>25th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -1037,8 +1037,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.38.0-r13</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.38.0-r13</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.207%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>11th percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.216%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>12th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
@@ -1222,8 +1222,8 @@ hide_table_of_contents: true
 <table>
 <tr><td>Affected range</td><td><code>&lt;1.30.8-r0</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.30.8-r0</code></td></tr>
-<tr><td>EPSS Score</td><td><code>0.610%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>51st percentile</code></td></tr>
+<tr><td>EPSS Score</td><td><code>0.861%</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>60th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
