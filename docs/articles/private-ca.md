@@ -1,5 +1,5 @@
 ---
-description: Make the Control Plane, Runner, Test Workflows, Git checkouts and Connected MCP Servers trust certificates signed by a private certificate authority through a CA bundle secret.
+description: Make the Control Plane, Runner, Test Workflows, Git checkouts and AI Agent MCP Servers trust certificates signed by a private certificate authority through a CA bundle secret.
 ---
 
 # Using a private certificate authority (CA)
@@ -128,9 +128,9 @@ of your private CA then you will need to configure the container/pod in a
 similar way as shown in the global template to mount the CA bundle to the right
 location and/or, if necessary, specify an environment variable.
 
-## AI Agents and Connected MCP Servers
+## AI Agent MCP Servers
 
-If your AI Agents use Connected MCP Servers with certificates signed by a
+If your AI Agents use MCP Servers with certificates signed by a
 private CA (for example self-hosted MCP servers), setting
 `global.customCaSecretRef` and `global.customCaSecretKey` in the
 `testkube-enterprise` chart is also used for outbound MCP bridge connections in
