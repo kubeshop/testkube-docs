@@ -13,13 +13,14 @@ kubectl apply -f https://raw.githubusercontent.com/kubeshop/testkube/main/config
 
 The next critical components are the [Testkube API](https://github.com/kubeshop/testkube) and an executor. You can use your own tests' executor or an existing one from Testkube.
 
-Checkout the Testkube project and run a local API server:
+Checkout the Testkube project and start the API server with its dependencies (PostgreSQL, NATS and MinIO) in a local cluster, as the repository's [DEVELOPMENT.md](https://github.com/kubeshop/testkube/blob/main/DEVELOPMENT.md) describes:
 
 ```sh
-make run-mongo-dev run-api
+./scripts/tilt-cluster.sh
+tilt up
 ```
 
-Next, run the [Testkube Postman executor](https://github.com/kubeshop/testkube-executor-postman). The postman executor is MongoDB based so it will launch MongoDB with the API server step:
+Next, run the [Testkube Postman executor](https://github.com/kubeshop/testkube-executor-postman):
 
 ```sh
 make run-executor

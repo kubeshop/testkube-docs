@@ -133,6 +133,10 @@ testkube pro disconnect
 
 > **Tip:** If your OSS installation used custom replica counts before connecting, pass the original values so that disconnect restores them correctly. For example: `--mongo-replicas 3`.
 
+:::warning MongoDB installations
+Disconnect scales the original OSS resources back up, including the API server with the image it had, so an installation that stored its data in MongoDB resumes on it as before. If you upgraded the OSS installation to Runner Helm chart `v3.0.0` or later while it was connected, [complete the migration to PostgreSQL](/articles/install/mongo-to-postgres-migration) before you disconnect. That API server no longer runs on MongoDB and does not check whether the data was moved: with only a MongoDB connection it refuses to start, and with a PostgreSQL connection it starts on PostgreSQL without the history that is still in MongoDB.
+:::
+
 ### Examples
 
 **Basic disconnect:**
