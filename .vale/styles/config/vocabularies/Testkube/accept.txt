@@ -228,3 +228,4 @@ podinfo
 Microcks
 A2A
 Agent2Agent
+inode[s]?

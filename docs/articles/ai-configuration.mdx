@@ -1,5 +1,5 @@
 ---
-description: Reference for configuring Testkube AI on-prem through the Helm inference block, with provider examples, thinking levels, API mode, Claude models, the MCP encryption key and environment variables.
+description: Reference for configuring Testkube AI on-prem through the Helm inference block, with provider examples, thinking levels, API mode, Claude models, the MCP encryption key, Sandbox storage sizing and environment variables.
 ---
 
 # Testkube AI Configuration Reference
@@ -607,6 +607,50 @@ testkube-ai-service:
     - name: NO_PROXY
       value: ""
 ```
+
+### Sandbox storage
+
+AI Test Creation runs in a Sandbox, and every chat on a [Test Bundle](/articles/ai-test-creation-test-bundles) gets its own checkout of the repository on that Sandbox's single volume. A checkout spends one inode on each file and each directory, so the volume reaches its inode limit well before it fills with data. Once it does, new chats on that bundle fail to start.
+
+The default volume is `10Gi`. On a storage class that formats one inode per 16KB, that is 655,360 inodes: room for roughly 60 chats on a repository of about 10,000 files and directories, or several hundred on a smaller one.
+
+#### Estimating the ceiling for your repository
+
+Count what a single checkout creates, directories included. The `-t` matters: without it you count files only, and the result falls short by 14% to 35%.
+
+```bash
+git ls-tree -r -t --name-only HEAD | wc -l
+```
+
+The number of chats a Sandbox can hold is then roughly:
+
+```
+(volume inodes - one checkout) / one checkout
+```
+
+Confirm the inode count for your own storage class rather than assuming the 16KB ratio:
+
+```bash
+kubectl -n <namespace> exec <sandbox-pod> -- df -i /workspace
+```
+
+#### Setting the size
+
+Raise the volume for a large repository, or when many people author tests at the same time:
+
+```yaml
+global:
+  testAuthoring:
+    runspace:
+      workspaceSize: 20Gi
+```
+
+Use `global.testAuthoring.runspace.workspaceSize` where AI Test Creation is enabled through `global.testAuthoring`, and `runspace.bridge.workspaceSize` otherwise.
+
+Two things to know before you change it:
+
+- **It applies to new Sandboxes.** A Sandbox keeps the size it was created with. To resize one, delete it and let it be created again, which discards whatever its chats have not published.
+- **It can make the first chat slower.** Where pre-created Sandboxes are enabled, the pool is built at the size you configure here, so it still serves them. A request for a size different from the configured one is provisioned on demand instead of taken from the pool.
 
 ---
 
