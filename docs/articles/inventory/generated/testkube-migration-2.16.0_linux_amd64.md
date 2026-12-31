@@ -22,7 +22,7 @@ hide_table_of_contents: true
 <tr><td>Affected range</td><td><code>&lt;1.26.12</code></td></tr>
 <tr><td>Fixed version</td><td><code>1.26.12</code></td></tr>
 <tr><td>EPSS Score</td><td><code>1.142%</code></td></tr>
-<tr><td>EPSS Percentile</td><td><code>68th percentile</code></td></tr>
+<tr><td>EPSS Percentile</td><td><code>69th percentile</code></td></tr>
 </table>
 
 <details><summary>Description</summary>
