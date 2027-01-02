@@ -30,10 +30,10 @@ The [Testkube MCP Server](/articles/mcp-overview) offers the same tools whether 
 ## Execution Management
 
 - `list_executions` - List workflow executions
-- `get_execution_info` - Get execution details, including the [output values](/articles/test-workflows-execution-sharing#publishing-output-values) the execution published
+- `get_execution_info` - Get execution details, including the [output values](/articles/test-workflows-execution-sharing#publishing-output-values) the execution published and, when it did not pass, the failed step and the reason
 - `get_workflow_execution_metrics` - Get detailed resource consumption metrics for a specific execution
 - `get_workflow_resource_history` - Analyze resource consumption patterns across multiple executions (trends, outliers, statistics)
-- `fetch_execution_logs` - Get execution logs
+- `fetch_execution_logs` - Get execution logs: the last 100 lines by default, a range of lines, the lines that match a search (`grep`, ignoring case), or the log of one step or parallel worker
 - `lookup_execution_id` - Resolve execution name to ID
 - `wait_for_executions` - Wait for executions to complete, and return their status and published output values
 - `abort_workflow_execution` - Cancel running execution
@@ -42,7 +42,7 @@ The [Testkube MCP Server](/articles/mcp-overview) offers the same tools whether 
 ## Artifact Management
 
 - `list_artifacts` - List execution artifacts
-- `read_artifact` - Read artifact content
+- `read_artifact` - Read the content of a text artifact, up to 200 lines at a time. It doesn't return the content of binary files
 
 ## Query Tools
 

@@ -17,7 +17,7 @@ The MCP Server performs actions on behalf of users or services using authenticat
 
 This means the MCP Server operates within your existing security boundaries - it cannot access resources the user or API token doesn't have permission for.
 
-Each tool call is authorized like the API call it makes. Connecting to the hosted endpoint needs read access to the environment. Running and aborting executions and changing their tags needs the Run role, and creating or updating workflows and workflow templates needs Write.
+Each tool call is authorized like the API call it makes. Connecting to the hosted endpoint needs read access to the environment. Running and aborting executions and changing their tags needs the Run role, and creating or updating workflows, workflow templates and Quality Gates needs Write.
 
 :::warning Changes run without a confirmation step
 The hosted endpoint has no approval step of its own. Tools that change something, such as `create_workflow`, `update_workflow`, `run_workflow`, `abort_workflow_execution` and `update_execution_tags`, run as soon as your AI tool calls them. Rely on your AI tool's own tool approval settings, and on the role of the user or API token, to control what an agent can change. Each tool declares whether it is read-only or destructive, which approval settings can use; see [Tool Annotations](/articles/mcp-tools#tool-annotations).
@@ -156,7 +156,7 @@ The MCP Server needs outbound HTTPS access to:
 
 - `api.testkube.io` (or your On-Prem Control Plane URL)
 
-No inbound connections are required when using CLI or Docker setups.
+No inbound connections are required when using CLI or Docker setups over stdio. In shttp mode, the MCP Server listens for connections from your MCP clients, and every request needs a bearer token; see [Authenticating shttp Clients](/articles/mcp-cli#authenticating-shttp-clients).
 
 ### Corporate Proxies
 

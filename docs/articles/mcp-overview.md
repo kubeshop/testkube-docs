@@ -90,7 +90,7 @@ Once you've set up the Testkube MCP Server, configure your AI tools:
 
 ## Available Tools
 
-The MCP Server offers tools for workflows, workflow templates, Runners, executions, artifacts, queries, schemas, Insights metrics and Insights boards. See [Testkube MCP Server Tools](/articles/mcp-tools) for the full list.
+The MCP Server offers tools for workflows, workflow templates, Runners, executions, artifacts, queries, schemas, Insights metrics, Insights boards and Quality Gates. See [Testkube MCP Server Tools](/articles/mcp-tools) for the full list.
 
 ## Example Prompts
 
@@ -122,6 +122,10 @@ How has the p95 latency of my k6 tests changed over the last two weeks, and whic
 
 ```text
 Create an Insights board with the pass/fail ratio and average duration of my API workflows over the last month
+```
+
+```text
+Can release 2.1 ship? Check its Quality Gate and explain which checks are blocking it
 ```
 
 ## Need Help?
